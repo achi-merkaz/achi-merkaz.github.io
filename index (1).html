@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<base target="_blank">
+<title>הקפצה</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1a6b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הקפצה">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #eef1f4; color: #14202b; font: 17px/1.5 Arial, sans-serif; }
+  header { background: #fff; color: #0b1a6b; border-bottom: 4px solid #eda832; padding: 12px 16px; display: flex; gap: 12px; align-items: center; justify-content: center; }
+  header img { height: 92px; width: auto; } header b { display: block; font: 900 25px/1.2 Heebo, Arial, sans-serif; }
+  .btn svg { width: 22px; height: 22px; vertical-align: -4px; margin-left: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  button.stat { background: #fff; border-radius: 14px; border: 2px solid transparent; border-right: 6px solid; padding: 12px 6px; margin: 0; }
+  button.stat[aria-pressed=true] { border-color: currentColor; background: #e6ebf5; }
+  button.mini { display: inline-block; width: auto; margin: 0 0 10px 8px; padding: 9px 14px; font-size: 15px; background: #dde5ec; color: #14202b; }
+  button.mini[aria-pressed=true] { background: #17456e; color: #fff; }
+  .stat b { display: block; font-size: 30px; line-height: 1.15; } .stat span { color: #536270; font-size: 14px; }
+  .c-wait { color: #8a6410; } .c-way { color: #b0521f; } .c-here { color: #27704a; } .c-done { color: #4a5170; } .c-all { color: #262a80; }
+  .vtop { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; } .vtop b { font-size: 20px; }
+  a.name { color: #14202b; font-weight: bold; font-size: 20px; text-decoration: underline; text-decoration-color: #1b7040; text-underline-offset: 4px; }
+  .pill { display: inline-block; border-radius: 99px; padding: 5px 13px; font-weight: bold; font-size: 15px; white-space: nowrap; background: #e4e4ef; }
+  .p-wait, .p-ok { background: #fbf0d2; } .p-way { background: #fbe5d9; } .p-here { background: #dff1e6; } .p-no { background: #f8e0e0; color: #8f2323; }
+  .contact { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+  .contact .tel { font-size: 20px; color: #262a80; text-decoration: none; }
+  .contact .wa { background: #1b7040; color: #fff; border-radius: 10px; padding: 8px 14px; font-weight: bold; text-decoration: none; }
+  .contact .call { background: #17456e; }
+  .gold { background: #fff !important; color: #7a5a0c !important; border: 2px solid #c9a227 !important; }
+  .stop { background: #fbeaea !important; color: #a82a2a !important; border: 2px solid #e2a9a9 !important; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 11px; font-family: Heebo, Arial, sans-serif; }
+  .step { border-radius: 10px; padding: 6px 2px 5px; text-align: center; font-size: 13px; font-weight: 500; line-height: 1.25; background: #f3f5f7; color: #66727e; }
+  .step b { display: block; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .dash .card button.step { width: auto; margin: 0; padding: 7px 2px 6px !important; font: 500 13px/1.25 Heebo, Arial, sans-serif !important; border: 1px dashed #b4bec7; background: #f3f5f7; color: #5a6672; }
+  .dash .card button.step[data-off] { border-color: transparent; cursor: default; }
+  .dash .card button.s-free { background: #fdf3d8; color: #7d5a0a; border: 1px solid #f0dca6; } .dash .card button.s-way { background: #fde9dd; color: #a04a1a; border: 1px solid #f3cdb6; }
+  .dash .card button.s-here { background: #e0f3e8; color: #226341; border: 1px solid #b9dfc8; } .dash .card button.s-done { background: #e6e8f6; color: #3f4680; border: 1px solid #c8cdea; }
+  .s-free { background: #fdf3d8; color: #7d5a0a; } .s-way { background: #fde9dd; color: #a04a1a; }
+  .s-here { background: #e0f3e8; color: #226341; } .s-done { background: #e6e8f6; color: #3f4680; }
+  /* דשבורד מוקטן */
+  .tabs { display: flex; gap: 4px; overflow-x: auto; margin: 0 0 14px; padding: 7px 0 0; border-bottom: 3px solid #17456e; }
+  button.tab { position: relative; flex: 0 0 auto; width: auto; max-width: 155px; margin: 0; padding: 5px 11px 5px; border-radius: 10px 10px 0 0; background: #dbe2e8; color: #33414e; text-align: right; font-size: 14px; }
+  .tab b { display: block; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tab span { display: block; font-weight: normal; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  button.tab[aria-selected=true] { background: #17456e; color: #fff; }
+  .tab em { margin-top: 3px; font-style: normal; font-size: 11.5px; padding: 1px 8px; color: #14202b; } .tab em.p-no { color: #8f2323; }
+  .p-done { background: #e6e8f6; } .p-none { background: #fff; border: 1px solid #b4bec7; }
+  button.tab.bdg { padding-left: 31px; max-width: 175px; }
+  .tab i { position: absolute; top: 5px; left: 5px; min-width: 21px; padding: 1px 5px; border-radius: 99px; background: #a82a2a; color: #fff; font: bold 13px/19px Arial, sans-serif; text-align: center; }
+  .other { background: #fff3d6; border-radius: 8px; padding: 4px 9px; margin-top: 5px; font-size: 13.5px; }
+  .dash .stats { gap: 6px; margin-bottom: 8px; }
+  .dash button.stat { padding: 6px 4px; border-radius: 10px; border-right-width: 5px; }
+  .dash .stat b { font-size: 22px; } .dash .stat span { font-size: 13px; }
+  .dash #q { padding: 9px 12px; font-size: 16px; }
+  .dash button.mini { padding: 7px 10px; font-size: 13px; margin: 0 0 6px 6px; }
+  .dash #which { margin: 4px 0 8px; font-size: 15px; }
+  .dash .card { padding: 11px 12px; margin-bottom: 9px; }
+  .dash .muted { font-size: 13.5px; line-height: 1.4; } .dash a.name { font-size: 17px; }
+  .dash .pill { font-size: 13px; padding: 3px 10px; }
+  .dash .contact { margin-top: 5px; } .dash .contact .tel { font-size: 17px; } .dash .contact .wa { font-size: 14px; padding: 7px 11px; }
+  .dash .card button, .dash .card a.btn { font-size: 15px !important; padding: 9px !important; margin-top: 7px; }
+  details { margin-top: 8px; } summary { color: #27704a; font-weight: bold; cursor: pointer; }
+  .photo { display: block; width: 100%; border-radius: 10px; margin-top: 8px; }
+  .ring { background: #fff; border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: 14px; }
+  .ring div { display: flex; gap: 8px; align-items: center; } .ring label { margin: 0; white-space: nowrap; }
+  .ring select { flex: 1; padding: 6px 8px; font-size: 14px; } .ring button { width: auto; margin: 0; padding: 7px 12px; font-size: 14px; }
+  .ring p { margin: 5px 0 0; font-size: 12.5px; color: #536270; }
+  .reply { background: #e6eef7; border-radius: 10px; padding: 9px 12px; margin-top: 7px; white-space: pre-wrap; }
+  .text { white-space: pre-wrap; }
+  .alert { background: #fff3d6; border-right: 5px solid #b86e00; }
+  main { max-width: 520px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 23px; margin: 4px 0 8px; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .muted { color: #536270; font-size: 15px; }
+  label { display: block; margin: 10px 0 4px; font-weight: bold; }
+  input, textarea, select { background: #fff; width: 100%; padding: 12px; font: inherit; border: 1px solid #a9b5c0; border-radius: 8px; }
+  button, a.btn { display: block; width: 100%; padding: 15px; margin-top: 10px; border: 0; border-radius: 10px;
+    background: #17456e; color: #fff; font: bold 18px Arial, sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+  .green { background: #1b7040 !important; }
+  .amb { background: #c2410c !important; color: #fff !important; }
+  .yellow { background: #f7c600 !important; color: #14202b !important; }
+  .red { background: #a82a2a !important; }
+  .light { background: #dde5ec !important; color: #14202b !important; }
+  button:disabled { opacity: .5; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; font-size: 16px !important; padding: 11px !important; }
+  .person { border-top: 1px solid #dbe1e6; padding: 12px 0; }
+  .status { font-weight: bold; }
+  #err { background: #a82a2a; color: #fff; padding: 12px; border-radius: 10px; margin-bottom: 12px; }
+  #news { position: sticky; top: 8px; z-index: 5; background: #fff3d6; border: 3px solid #b86e00; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  #shade { position: fixed; inset: 0; z-index: 19; background: rgba(10, 20, 30, .55); }
+  #news.pop { position: fixed; top: 24%; left: 16px; right: 16px; max-width: 460px; margin: 0 auto; z-index: 20; background: #fff; padding: 20px; text-align: center; font-size: 19px; }
+  #news p { margin: 0 0 6px; font-weight: bold; }
+  #banner { height: 116px; overflow: hidden; direction: ltr; }
+  #banner div { height: 100%; width: calc(100% + 483.79px); background-repeat: repeat-x; background-size: 483.79px 100%; animation: slide 23s linear infinite; }
+  @keyframes slide { to { transform: translateX(-483.79px); } }
+  @media (prefers-reduced-motion: reduce) { #banner div { animation: none; } }
+  .me { background: #17456e; color: #fff; border-radius: 12px; padding: 8px 14px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: Heebo, Arial, sans-serif; }
+  .me b { font-size: 18px; font-weight: 700; line-height: 1.3; } .me span { flex: none; padding: 1px 11px; border-radius: 99px; background: #fff; color: #17456e; font-size: 14px; font-weight: 700; }
+  .none { text-align: center; padding: 26px 16px; } .none h1 { font-size: 27px; } .none p { font-size: 18px; margin: 0; }
+  .facts { margin: 0; display: grid; grid-template-columns: auto 1fr; border: 1px solid #e1e8ef; border-radius: 12px; overflow: hidden; font-family: Heebo, Arial, sans-serif; }
+  .facts dt, .facts dd { margin: 0; padding: 6px 12px; border-top: 1px solid #e9eef3; }
+  .facts dt { background: #f4f7fa; color: #5b6b7a; font-size: 13px; line-height: 21px; } .facts dd { font-weight: 700; font-size: 15px; line-height: 21px; color: #17304a; overflow-wrap: anywhere; }
+  .facts dt:first-of-type, .facts dd:first-of-type { border-top: 0; } .facts dd:first-of-type { font-size: 16.5px; color: #17456e; }
+  .facts dt.nt { background: #edf5ec; color: #557a54; } .facts dd.nt { background: #f6faf5; font-weight: 500; white-space: pre-wrap; }
+  .topline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; } .topline .muted { margin-right: auto; }
+  .crew { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 12px; font-family: Heebo, Arial, sans-serif; }
+  .crew div { border-radius: 12px; padding: 8px 11px; background: linear-gradient(90deg, #eef4fb, #f7fafd); border-right: 4px solid #7fa6cc; } .crew .lead { background: linear-gradient(90deg, #fdf6e3, #fffbf1); border-right-color: #dcb95a; }
+  .crew small { display: block; font-size: 12.5px; font-weight: 500; color: #5f7f9f; } .crew .lead small { color: #94762a; } .crew b { display: block; font-weight: 700; font-size: 15px; line-height: 1.35; color: #2a4f78; } .crew .lead b { color: #6d5310; } .crew em { display: block; font-style: normal; font-size: 12.5px; line-height: 1.35; color: #5f7f9f; }
+  .note { margin-top: 12px; border-radius: 12px; padding: 10px 14px; background: #f3f8f2; border-right: 4px solid #9cc49b; white-space: pre-wrap; } .note small { display: block; color: #557a54; font-size: 13px; }
+  .times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 6px; font-family: Heebo, Arial, sans-serif; }
+  .times div { border-radius: 14px; padding: 9px 2px 8px; text-align: center; font-size: 14.5px; font-weight: 500; background: #f3f5f7; color: #6b7783; border: 1px solid #e3e8ec; }
+  .times b { display: block; font-size: 21px; line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .times .s-free { background: #fdf3d8; color: #7d5a0a; border-color: #f0dca6; } .times .s-way { background: #fde9dd; color: #a04a1a; border-color: #f3cdb6; } .times .s-here { background: #e0f3e8; color: #226341; border-color: #b9dfc8; } .times .s-done { background: #e6e8f6; color: #3f4680; border-color: #c8cdea; }
+  .wa-box { border: 1px solid #d8d0c4; border-radius: 14px; overflow: hidden; margin: 0 0 14px; background: #f0f2f5; }
+  .wa-box .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 13px; background: #f0f2f5; } .wa-box .hd b { font-size: 16.5px; } .wa-box .hd .muted { font-size: 13px; }
+  .chat { display: flex; flex-direction: column; gap: 5px; padding: 12px 10px; min-height: 120px; max-height: 380px; overflow-y: auto; overscroll-behavior: contain; background: #efeae2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23b9ab95' stroke-opacity='.33' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='20' cy='22' r='8'/%3E%3Cpath d='M20 17v5l4 2M62 14h20v13H72l-6 6v-6h-4zM100 46l4 8 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1zM14 66c0-6 9-6 9 0 0-6 9-6 9 0 0 7-9 12-9 12s-9-5-9-12zM56 56h18v12H56zM60 56v-4h10v4M60 100l9-14 9 14zM98 96a8 8 0 1 0 12 7 7 7 0 0 1-12-7zM18 100h16M18 106h10M44 40l5 5M49 40l-5 5'/%3E%3C/svg%3E") 0 0 / 120px 120px; }
+  .chat .none { margin: auto; padding: 5px 12px; border-radius: 9px; background: #fff7d6; color: #54503f; font-size: 13.5px; text-align: center; }
+  .bub { flex: none; position: relative; max-width: 84%; min-width: 84px; padding: 6px 10px 5px; border-radius: 10px; background: #fff; font-size: 16px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 1px 1px rgba(11,20,26,.16); }
+  .bub.in { align-self: flex-start; border-top-right-radius: 2px; } .bub.out { align-self: flex-end; background: #d9fdd3; border-top-left-radius: 2px; }
+  .bub strong { display: block; font-size: 13px; color: #0b7a69; } .bub.out strong { color: #40704a; }
+  .bub small { display: flex; justify-content: flex-end; align-items: center; gap: 4px; color: #5f6f78; font-size: 12px; line-height: 1.2; direction: rtl; }
+  .ticks { display: inline-flex; align-items: center; color: #84939b; } .ticks.read { color: #2aa3e8; } .ticks svg { width: 18px; height: 11px; }
+  .bub[data-info] { cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y; }
+  .who { flex: none; align-self: stretch; background: #fff; border-radius: 10px; padding: 9px 12px; font-size: 14.5px; line-height: 1.5; box-shadow: 0 1px 1px rgba(11,20,26,.16); } .who p { margin: 0 0 5px; } .who .ticks { margin-left: 5px; } .who button { width: auto; margin: 2px 0 0; padding: 6px 14px; font-size: 14px; }
+  .send { display: flex; align-items: flex-end; gap: 8px; padding: 8px 10px; } .send textarea { flex: 1; min-height: 46px; padding: 11px 15px; border: 0; border-radius: 23px; resize: none; }
+  .send button { flex: none; width: 46px; height: 46px; margin: 0; padding: 0; border-radius: 50%; background: #0b8a6f; } .send svg { display: block; width: 22px; height: 22px; margin: auto; }
+  .wa-box .ack { width: auto; margin: 9px auto; padding: 9px 20px; font-size: 15.5px; border-radius: 99px; background: #0b7a9e; } .wa-box .row { padding: 0 10px 10px; } .wa-box .row > * { margin-top: 0; } .wa-box .tip { margin: 0; padding: 0 13px 9px; font-size: 13px; }
+  .map { position: relative; height: 250px; border-radius: 12px; overflow: hidden; background: #dde5ec; direction: ltr; touch-action: none; cursor: grab; border: 1px solid #c3d0dc; }
+  .map img { position: absolute; left: 0; top: 0; width: 256px; height: 256px; max-width: none; user-select: none; }
+  .map .pin { position: absolute; left: 0; top: 0; width: 0; height: 0; } .dash .map .pin button { position: absolute; left: -21px; top: -17px; width: 42px; height: 34px; margin: 0; padding: 3px; border-radius: 10px; background: #fff; border: 2px solid #17456e; box-shadow: 0 2px 5px rgba(0,0,0,.35); color: #17456e; }
+  .map .pin svg { display: block; width: 100%; height: 100%; } .dash .map .pin.k-wait button, .dash .map .pin.k-ok button { border-color: #c79a1f; color: #8a6410; } .dash .map .pin.k-way button { border-color: #c96a35; color: #b0521f; } .dash .map .pin.k-here button { border-color: #2f8a5b; color: #27704a; }
+  .map .pin.ev { z-index: 1; pointer-events: none; } .map .pin.ev b { position: absolute; left: -15px; top: -34px; font-size: 28px; line-height: 34px; } .map .pin.on { z-index: 4; } .map .pin:not(.ev):not(.on) { z-index: 2; }
+  .map .pin span { position: absolute; top: 20px; left: 0; transform: translateX(-50%); white-space: nowrap; direction: rtl; background: #14202b; color: #fff; font-size: 13px; line-height: 1.35; text-align: center; border-radius: 8px; padding: 3px 9px; }
+  .map .zoom { position: absolute; left: 8px; top: 8px; z-index: 5; } .dash .map .zoom button { width: 38px; height: 38px; margin: 0 0 6px; padding: 0; font-size: 22px; background: #fff; color: #14202b; border: 1px solid #a9b5c0; border-radius: 9px; }
+  .dash .map button.back { position: absolute; bottom: 8px; left: 8px; z-index: 5; width: auto; margin: 0; padding: 7px 11px; font-size: 13.5px; }
+  .osm { position: absolute; right: 0; bottom: 0; z-index: 5; background: rgba(255,255,255,.85); font-size: 11px; padding: 1px 5px; color: #14202b; }
+  .tab .stopd { display: inline-block; margin-top: 3px; border-radius: 99px; padding: 1px 9px; background: #fbeaea; color: #8f2323; font-size: 11.5px; font-weight: bold; }
+  .topbar { display: flex; gap: 8px; align-items: stretch; justify-content: flex-end; margin-bottom: 12px; } .topbar > button { flex: none; width: auto; margin: 0; padding: 7px 13px; font-size: 14px; border-radius: 12px; background: #fff; color: #17456e; border: 1px solid #c3d0dc; }
+  .topbar > button.gear { padding: 0; width: 46px; } .gear svg { display: block; width: 24px; height: 24px; margin: 0 auto; }
+  .menu button { display: flex; justify-content: space-between; align-items: center; text-align: right; margin: 0 0 10px; } .menu button::after { content: '‹'; font-size: 22px; line-height: 1; }
+  .switch button { white-space: nowrap; } @media (max-width: 385px) { .topbar { gap: 6px; } .topbar .switch button { font-size: 13.5px; padding-left: 4px; padding-right: 4px; } .topbar > button { padding: 7px 9px; font-size: 13px; } .topbar > button.gear { width: 40px; } }
+  .topbar > button[aria-pressed=true] { background: #17456e; color: #fff; }
+  .duo { display: flex; gap: 8px; margin: 0 0 12px; } .duo button { position: relative; flex: 1; margin: 0; padding: 9px 6px; font-size: 15px; border-radius: 11px; background: #fff; color: #17456e; border: 1px solid #c3d0dc; } .duo button[aria-pressed=true] { background: #17456e; color: #fff; border-color: #17456e; }
+  .duo i, .names i { min-width: 21px; padding: 1px 6px; border-radius: 99px; background: #a82a2a; color: #fff; font: bold 13px/19px Arial, sans-serif; text-align: center; } .duo i { display: inline-block; margin-right: 7px; vertical-align: middle; }
+  .sq { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } .sq a.btn { margin: 0; min-height: 84px; padding: 10px; display: flex; align-items: center; justify-content: center; border-radius: 16px; font-size: 16.5px; line-height: 1.3; }
+  .sky { background: #8fd0f0 !important; color: #0d3a55 !important; }
+  .names button { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0 0; padding: 11px 13px; border-radius: 11px; background: #f4f7fa; color: #17304a; font-size: 16px; text-align: right; } .names span { font-weight: normal; font-size: 13.5px; color: #5b6b7a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .switch { flex: 1; display: flex; gap: 4px; background: #dbe2e8; border-radius: 12px; padding: 4px; } .switch button { margin: 0; padding: 9px; font-size: 15px; border-radius: 9px; background: transparent; color: #33414e; } .switch button[aria-pressed=true] { background: #fff; color: #17456e; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  #askbox { position: fixed; top: 28%; left: 16px; right: 16px; max-width: 440px; margin: 0 auto; z-index: 30; background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,.35); text-align: center; } #askbox p { margin: 0 0 6px; font-size: 18px; font-weight: bold; }
+  #news.toast { animation: drop .25s ease-out; } @keyframes drop { from { transform: translateY(-24px); opacity: 0; } }
+  .switch i { font-style: normal; margin-right: 6px; background: #b3261e; color: #fff; border-radius: 99px; min-width: 21px; padding: 0 6px; font-size: 13px; line-height: 21px; font-weight: 700; display: inline-block; text-align: center; }
+  .map .pins.mv .pin { transition: transform 1s linear; } .map .pin.old button { opacity: .5; }
+  #wm { position: fixed; inset: 0; z-index: 90; pointer-events: none; background-repeat: repeat; }
+  #saving { position: fixed; bottom: 14px; left: 14px; z-index: 6; background: #14202b; color: #fff; border-radius: 99px; padding: 7px 16px; font-size: 15px; }
+  footer { max-width: 520px; margin: 0 auto; padding: 4px 16px 26px; text-align: center; color: #536270; font-size: 14px; }
+  [hidden] { display: none !important; }
+  @supports (padding: env(safe-area-inset-top)) { header { padding-top: calc(12px + env(safe-area-inset-top)); } footer { padding-bottom: calc(12px + env(safe-area-inset-bottom)); } }
+  #nstat { text-align: center; font-size: 14px; color: #4a5a68; margin: 4px 16px; } .side { max-width: 520px; width: calc(100% - 32px); margin: 14px auto; padding: 14px 16px; background: #fff; border-radius: 14px; text-align: center; } .side p { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<header><img src="data:image/jpeg;base64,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" alt=""><div><b>יחידת אח״י</b><b>מחוז מרכז</b></div></header>
+<div id="banner" role="img" aria-label="מתנדבי היחידה" hidden></div>
+<div id="notif" class="side" hidden></div>
+<main>
+  <div id="shade" hidden></div>
+  <div id="news" role="status" hidden></div>
+  <div id="askbox" role="alertdialog" aria-modal="true" hidden></div>
+  <div id="saving" role="status" hidden>שומר...</div>
+  <div id="err" role="alert" hidden></div>
+  <div id="app"><p>טוען...</p></div>
+</main>
+<div id="install" class="side" hidden></div>
+<p id="nstat" hidden></p>
+<footer id="ver"></footer>
+<div id="wm" aria-hidden="true" hidden></div>
+<script>
+var APP_URL = location.origin + location.pathname.replace(/index\.html$/, '');
+/* הדף רץ בכתובת עצמאית. הנתונים נשארים בגיליון, והקישור אליו כתוב בקובץ link.txt */
+var API = null;
+function api() {
+  if (!API) {
+    API = fetch('link.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var m = /https:\/\/script\.google\.com\/(?:a\/macros\/[^\/\s]+|macros)\/s\/[A-Za-z0-9_-]+\/exec/.exec(t);
+      if (!m) throw new Error('חסר קישור תקין בקובץ link.txt. הקישור צריך להסתיים ב-exec.');
+      return m[0];
+    });
+    API.catch(function () { API = null; });
+  }
+  return API;
+}
+// אותו ממשק כמו של גוגל, ולכן שאר הקוד זהה לדף הרגיל
+var google = { script: {} };
+Object.defineProperty(google.script, 'run', { get: function () {
+  var good = null, bad = null, run = new Proxy({}, { get: function (_, name) {
+    if (name === 'withSuccessHandler') return function (f) { good = f; return run; };
+    if (name === 'withFailureHandler') return function (f) { bad = f; return run; };
+    return function () {
+      var body = JSON.stringify([name, [].slice.call(arguments)]);
+      api().then(function (url) { return fetch(url, { method: 'POST', body: body, credentials: 'omit', referrerPolicy: 'no-referrer' }); })
+        .then(function (r) { return r.text(); })
+        .then(function (t) {
+          var x = null; try { x = JSON.parse(t); } catch (e) { x = { err: 'Bad response' }; }
+          if (x.err !== undefined) throw new Error(x.err);
+          return x.ok;
+        })
+        .then(function (v) { if (good) setTimeout(function () { good(v); }, 0); }, function (e) { if (bad) setTimeout(function () { bad(e); }, 0); });
+    };
+  } });
+  return run;
+} });
+/* הוספה למסך הבית, כדי שזה ייפתח כמו אפליקציה */
+(function () {
+  var box = document.getElementById('install'), ask = null;
+  var inApp = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  function off() { try { return localStorage.getItem('noinst'); } catch (e) { return ''; } }
+  function close() { box.hidden = true; try { localStorage.setItem('noinst', '1'); } catch (e) {} }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+  if (inApp || off()) return;
+  function draw(html) {
+    box.innerHTML = html + '<button class="light" id="noinst">לא עכשיו</button>'; box.hidden = false;
+    document.getElementById('noinst').onclick = close;
+  }
+  if (ios) draw('<p><b>להתקין כאפליקציה באייפון</b></p><p>לוחצים על כפתור השיתוף של ספארי, ואז על "הוספה למסך הבית". פותחים מהסמל החדש, מתחברים ומפעילים התראות. באייפון ההתראות עובדות רק מהסמל.</p>');
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); ask = e;
+    draw('<p><b>להתקין כאפליקציה בטלפון</b></p><button id="inst">הוספה למסך הבית</button>');
+    document.getElementById('inst').onclick = function () { ask.prompt(); box.hidden = true; };
+  });
+  window.addEventListener('appinstalled', function () { box.hidden = true; });
+})();
+var VERSION = '37.1';
+document.getElementById('ver').textContent = 'v' + VERSION;
+document.getElementById('ver').onclick = function () { if (active !== 'adm' && load('mode') !== 'ext') goAdm(); }; // במסך של גורם חוץ הלחיצה לא עושה כלום. // כניסת מפקד גם ממכשיר שכבר מחובר כמתנדב
+var Q = new URLSearchParams(location.search), LINK_EV = /^[0-9a-f]{8}$/.test(Q.get('e') || '') ? Q.get('e') : Q.get('c') === '1' ? 'cmd' : '';
+// פתיחה מהקישור של אירוע מסוים, ואז הכתובת חוזרת להיות הרגילה
+if (location.search) history.replaceState(null, '', location.pathname);
+var app = document.getElementById('app'), errBox = document.getElementById('err');
+var sticky = false, timer = null, busy = false, seq = 0, lastHtml = '';
+var mem = {};
+
+// החיבור נשמר בשני מקומות בטלפון, כדי שמחיקה של אחד מהם לא תנתק
+var KEEP = { vol: 1, adm: 1, ext: 1, mode: 1 };
+function cookie() { return ''; } // בכתובת עצמאית הטלפון שומר את החיבור לבד. עוגייה הייתה נשלחת לאתר, ולכן אין
+function load(k) {
+  var v = '';
+  try { v = localStorage.getItem(k) || ''; } catch (e) {}
+  return v || mem[k] || (KEEP[k] && mem[k] === undefined ? cookie(k) : '');
+}
+function save(k, v) {
+  mem[k] = v;
+  try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {}
+  if (KEEP[k]) { cookie(k, v); if (v) save(k + '_old', ''); }
+}
+Object.keys(KEEP).forEach(function (k) { var v = load(k); if (v) save(k, v); });
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function val(id) { return document.getElementById(id).value.trim(); }
+function show(html, withBanner) {
+  banner(!!withBanner);
+  if (html === lastHtml) return;
+  // שומרים על מה שכבר הוקלד כשהמסך מתעדכן
+  var kept = {}, active = document.activeElement && document.activeElement.id;
+  app.querySelectorAll('input[id],textarea[id],select[id]').forEach(function (e) { if (!e.hasAttribute('data-live')) kept[e.id] = e.value; });
+  // שיחה פתוחה נשארת באותו מקום. מי שהיה בתחתית רואה מיד את ההודעה החדשה
+  var rolled = {};
+  app.querySelectorAll('.chat[id]').forEach(function (e) { rolled[e.id] = e.scrollHeight - e.scrollTop - e.clientHeight < 40 ? -1 : e.scrollTop; });
+  app.innerHTML = html; lastHtml = html;
+  app.querySelectorAll('.chat[id]').forEach(function (e) { var y = rolled[e.id]; e.scrollTop = y === undefined || y < 0 ? e.scrollHeight : y; });
+  Object.keys(kept).forEach(function (id) {
+    var e = document.getElementById(id);
+    if (e && !e.hasAttribute('data-live')) { e.value = kept[id]; if (id === active) e.focus(); }
+  });
+  search(); typeBox(); archFind(); mountFleet();
+}
+function error(msg) {
+  errBox.textContent = msg; errBox.hidden = !msg;
+  if (msg) errBox.scrollIntoView({ block: 'center' });
+}
+
+// שאלת אישור בתוך הדף. חלון האישור של הדפדפן מציג "דף מוטמע" וכתובת ארוכה, ולכן לא משתמשים בו
+var askYes = null;
+/* סימן מים: מי מחובר ומתי, לרוחב כל המסך. מי שמצלם מסך, השם שלו מופיע בתמונה */
+var wmText = '';
+function watermark() {
+  var s = shownOf[active], box = document.getElementById('wm');
+  var who = !s ? '' : active === 'adm' ? s.me.split(',')[0] : active === 'vol' ? s.name + ' · תעודה ' + s.pass : s.name + ' · צפייה בלבד';
+  var t = who && who + '|' + clock();
+  if (t === wmText) return;
+  wmText = t; box.hidden = !t;
+  if (!t) return;
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="250" height="170"><g transform="rotate(-24 125 85)" text-anchor="middle" direction="rtl" font-family="Arial, sans-serif" font-weight="700" fill="#14202b" fill-opacity=".065"><text x="125" y="80" font-size="17">' + esc(who) + '</text><text x="125" y="101" font-size="14">' + esc(t.split('|').pop()) + '</text></g></svg>';
+  box.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27') + '")';
+}
+setInterval(watermark, 700);
+function ask(text, yes) {
+  askYes = yes;
+  var b = document.getElementById('askbox');
+  b.innerHTML = '<p>' + esc(text) + '</p><div class="row"><button onclick="answer(true)">אישור</button><button class="light" onclick="answer(false)">ביטול</button></div>';
+  b.hidden = false; shade();
+}
+function answer(ok) { var f = askYes; askYes = null; document.getElementById('askbox').hidden = true; shade(); if (ok && f) f(); }
+function shade() { document.getElementById('shade').hidden = !askYes && !(active === 'vol' && news.length); }
+
+// קריאה לשרת בלחיצת כפתור
+// ev: האירוע שבלשונית של המפקד. volEv: האירוע שהמתנדב בחר
+var ev = LINK_EV === 'cmd' ? '' : LINK_EV, volEv = ev;
+var BY_EVENT = 'adminState openMission closeMission updateAddress goImmediate setLeader decide setStatus reportFor cancelVolunteer stopCall writeTo readFrom broadcast deletePhoto setShortLink addCommander changeCommander setCommanderCode addExternal changeExternal'.split(' ');
+function call(fn, args, done) {
+  if (busy || wait(function () { call(fn, args, done); })) return;
+  if (BY_EVENT.indexOf(fn) >= 0) { args = [ev, fn, args]; fn = 'at'; }
+  busy = true; busyAt = Date.now(); var my = ++callNo; seq++; sticky = false; error('');
+  app.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+  function end() {
+    if (my !== callNo) return false; // הפעולה כבר שוחררה אחרי חזרה מהרקע
+    busy = false;
+    app.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+    var sp = document.getElementById('send_photo');
+    if (sp) sp.textContent = 'שליחת התמונה למפקד';
+    return true;
+  }
+  var r = google.script.run
+    .withSuccessHandler(function (x) { if (end()) done(x); })
+    .withFailureHandler(function (e) { if (end()) { fail(e); sticky = true; } });
+  r[fn].apply(r, args);
+}
+var lost = 0, revived = {}, busyAt = 0, callNo = 0, hidAt = 0, renew = false;
+// מי שנותק בגלל תקלה מנסה פעם אחת להתחבר לבד בפתיחה הבאה של הדף
+function revive(k) { var o = load(k + '_old'); if (o && !load(k)) { save(k, o); revived[k] = true; lost = 2; } }
+function fail(e) {
+  var m = String(e && e.message || e).replace(/^(Error|Exception):\s*/, '');
+  var out = m.indexOf('קוד מפקד שגוי') >= 0 ? 'adm' : m.indexOf('להזדהות מחדש') < 0 ? '' : active === 'ext' ? 'ext' : 'vol';
+  if (out) {
+    // תקלה רגעית לא מנתקת: רק אחרי 4 תשובות שליליות ברצף (גורם חוץ: 2) חוזרים למסך הכניסה
+    if (active === out && load(out) && ++lost < (out === 'ext' ? 2 : 4)) { error('החיבור נקטע לרגע. מתחבר שוב...'); return; }
+    var was = load(out); lost = 0;
+    save(out, '');
+    if (was && active === out && !revived[out]) save(out + '_old', was);
+    if (out === 'adm') { drawNews(); adminLoginScreen(); } else if (out === 'ext') extLoginScreen(); else loginScreen();
+  }
+  if (/DriveApp|googleapis\.com\/auth|permission|הרשא/i.test(m)) m = 'חסרה הרשאה לשמירת תמונות. בעל המערכת צריך להריץ בגיליון התקנה ראשונית, לאשר את ההרשאה ל-Drive ולפרסם גרסה חדשה.';
+  error(m);
+}
+// רענון אוטומטי כל 10 שניות
+var active = '', tickNow = null; // איזה מסך פתוח: adm, vol או ריק
+// חזרה מהרקע: מתעדכנים מיד. הטלפון מקפיא את הדף ברקע, ותשובה שהייתה בדרך יכולה ללכת לאיבוד
+var wokeAt = 0;
+function wake() {
+  if (document.hidden) { hidAt = Date.now(); if (load('adm') && load('dev')) google.script.run.withFailureHandler(function () {}).away(load('dev')); return; }
+  if (Date.now() - wokeAt < 700) return;
+  wokeAt = Date.now();
+  if (active === 'adm' && state && !busy && !queue.length) admRender(state); // מה שעל המסך נחשב שנראה
+  if (tickNow && active) tickNow();
+  setTimeout(unstick, 6000);
+}
+function unstick() {
+  if (document.hidden) return;
+  var x = queue[0], note = false;
+  if (busy && hidAt > busyAt) {
+    callNo++; busy = false; note = true;
+    app.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+  }
+  if (x && hidAt > x.at) {
+    queue = []; saving(); note = true;
+    if (x.gen === gen) { quiet = true; x.render(JSON.parse(base)); quiet = false; }
+  }
+  if (!note) return;
+  seq++; renew = true; error('החיבור התחדש. בדוק שהפעולה האחרונה נשמרה.'); sticky = true;
+  if (tickNow && active) tickNow();
+}
+document.addEventListener('visibilitychange', wake);
+['pageshow', 'focus', 'online'].forEach(function (n) { window.addEventListener(n, wake); });
+var gen = 0;
+function stopPoll() { gen++; seq++; clearTimeout(timer); }
+// כמה לחכות בין בדיקה לבדיקה. ההפרש האקראי מפזר את הפניות של כל הטלפונים
+function pace(key) { return key === 'adm' ? 1500 : 1700 + Math.random() * 500; }
+function poll(fn, key, render) {
+  clearTimeout(timer);
+  active = key; drawNews();
+  var me = ++gen, stamp = '', full = 0, bad = 0;
+  function later(ms) { if (me === gen) { clearTimeout(timer); timer = setTimeout(tick, ms); } }
+  function tick() {
+    if (me !== gen) return;
+    clearTimeout(timer);
+    // מסך מפקד עם צלצול ממשיך להתעדכן גם כשעברו ללשונית אחרת במחשב
+    if (busy || queue.length || (document.hidden && !(key === 'adm' && load('ring') !== 'off'))) { later(500); return; }
+    var my = seq;
+    // פעם ב-45 שניות נטען הכול, למקרה שמישהו ערך ישירות בגיליון
+    if (renew || Date.now() - full > 45000) stamp = '';
+    renew = false;
+    google.script.run
+      .withSuccessHandler(function (x) {
+        if (me === gen && my === seq && !busy) {
+          bad = 0; lost = 0; revived[key] = false;
+          if (!sticky) error('');
+          if (!x.same) { stamp = x.stamp; full = Date.now(); cache = x.others || {}; if (x.adm) takeFeed(x.adm); render(x.state); prepare(key); }
+        }
+        later(pace(key));
+      })
+      .withFailureHandler(function (e) {
+        // תקלת רשת רגעית לא מוצגת, רק אם היא חוזרת
+        if (me === gen && my === seq && !busy && (++bad > 2 || /להזדהות מחדש|קוד מפקד שגוי/.test(String(e && e.message || e)))) fail(e);
+        later(4000);
+      })
+      .fresh(stamp, key === 'adm' ? ev || (typing() ? 'new' : '') : volEv, fn, load(key), key === 'vol' ? load('adm') : '', load('adm') && !document.hidden ? load('dev') : '');
+    later(25000); // אם אין תשובה בכלל, בודקים שוב
+  }
+  tickNow = tick;
+  tick();
+}
+
+/* לחיצות מהירות: המסך משתנה מיד, והשמירה בגיליון רצה ברקע לפי הסדר */
+var queue = [], base = '', baseGen = 0, quiet = false;
+// המצב האחרון של כל אירוע פתוח, כדי שמעבר בין לשוניות לא יחכה לשרת
+var cache = {};
+/* מעבר מיידי בין מסך מפקד למסך מתנדב: המסך השני נטען מראש ברקע, מוצג מיד בלחיצה, ומתעדכן מהשרת מיד אחר כך */
+// still: מציגים עותק שמור. הוא יכול להיות ישן, ולכן לא משווים אותו ולא מקפיצים ממנו הודעות
+var warm = {}, shownOf = {}, still = false;
+function leave() { if (shownOf[active]) warm[active] = { key: load(active), state: JSON.stringify(shownOf[active]), cache: cache, at: Date.now() }; }
+function warmShow(key, render) {
+  var w = warm[key];
+  cache = {};
+  if (!w || w.key !== load(key) || Date.now() - w.at > 300000) { show('<p>טוען...</p>'); return; }
+  active = key; cache = w.cache;
+  still = true; try { render(JSON.parse(w.state)); } finally { still = false; }
+}
+function prepare(key) {
+  var o = key === 'adm' ? 'vol' : key === 'vol' ? 'adm' : '', k = o && load(o);
+  if (!k || (warm[o] && warm[o].key === k && Date.now() - warm[o].at < 40000)) return;
+  var was = warm[o];
+  google.script.run.withSuccessHandler(function (x) {
+    if (active === key && warm[o] === was && x.state) warm[o] = { key: k, state: JSON.stringify(x.state), cache: x.others || {}, at: Date.now() };
+  }).withFailureHandler(function () {}).fresh('', o === 'adm' ? ev : volEv, o === 'adm' ? 'adminState' : 'volunteerState', k);
+}
+function fromCache(id, now, render) {
+  if (!cache[id]) return;
+  var s = JSON.parse(JSON.stringify(cache[id]));
+  if (now) s.events = now.events;
+  render(s);
+}
+function clock() { var d = new Date(), z = function (n) { return ('0' + n).slice(-2); }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
+function quick(fn, args, change, shown, render, token) {
+  if (busy) return;
+  if (baseGen !== gen || !queue.length) { base = JSON.stringify(shown); baseGen = gen; }
+  if (BY_EVENT.indexOf(fn) >= 0) { args = [ev, fn, args]; fn = 'at'; }
+  queue.push({ fn: fn, args: args, change: change, render: render, token: token || '', gen: gen });
+  seq++; sticky = false; error('');
+  change(shown); render(shown);
+  if (queue.length === 1) send();
+}
+function saving() { document.getElementById('saving').hidden = !queue.length; }
+function send() {
+  saving();
+  var x = queue[0];
+  if (!x) return;
+  x.at = Date.now();
+  var r = google.script.run
+    .withSuccessHandler(function (s) {
+      if (queue[0] !== x) return;
+      queue.shift();
+      // אם עברו בינתיים לאירוע אחר, השמירה הסתיימה אבל המסך לא משתנה
+      if (x.gen === gen) {
+        base = JSON.stringify(s);
+        queue.forEach(function (o) { o.change(s); });
+        mine = x.token; x.render(s); mine = '';
+      }
+      send();
+    })
+    .withFailureHandler(function (e) {
+      if (queue[0] !== x) return;
+      // הודעות המערכת בעברית. כל השאר הן תקלות רגעיות של רשת או עומס, ולכן מנסים שוב
+      if (!/[א-ת]/.test(String(e && e.message || e)) && (x.tries = (x.tries || 0) + 1) < 4) { setTimeout(send, 700 * x.tries); return; }
+      queue = queue.filter(function (o) { return o.gen !== x.gen; }); saving();
+      if (x.gen !== gen) { error('פעולה באירוע הקודם לא נשמרה: ' + String(e && e.message || e)); sticky = true; send(); return; }
+      quiet = true; x.render(JSON.parse(base)); quiet = false; // חוזרים למה שבאמת שמור
+      fail(e); sticky = true;
+    });
+  r[x.fn].apply(r, x.args);
+}
+// פעולה אחרת מחכה עד שהלחיצות המהירות נשמרו
+function wait(f) { if (!queue.length) return false; setTimeout(f, 120); return true; }
+function typing() { return ['t', 'cy', 'ad'].some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); }); }
+
+/* לשוניות אירועים, כמו בדפדפן */
+function tab(on, click, top, sub, badge, st, stop) {
+  return '<button class="tab' + (badge ? ' bdg' : '') + '" role="tab" aria-selected="' + !!on + '" onclick="' + click + '"><b>' + esc(top) + '</b><span>' + esc(sub) + '</span>' + (st ? '<em class="pill p-' + st[0] + '">' + st[1] + '</em>' : '') + (stop ? '<span class="stopd">אין צורך בנוספים</span>' : '') + (badge ? '<i>' + badge + '</i>' : '') + '</button>';
+}
+function evTabs(s) {
+  // הארכיון למעלה בצד שמאל, רק אצל המנהל הכללי
+  var top = switcher('adm', s.owner ? '<button aria-pressed="' + (view === 'arch') + '" onclick="openArch()">ארכיון</button>' : '', true);
+  if (!s.events.length) return top;
+  return top + '<div class="tabs" role="tablist" aria-label="אירועים פתוחים">' + s.events.map(function (e) {
+    return tab(s.mission && s.mission.id === e.id, "goEv('" + esc(e.id) + "')", e.address, e.title, eventNew(e), null, e.stopped);
+  }).join('') + tab(!s.mission, "goEv('new')", '+', 'אירוע חדש') + '</div>';
+}
+function goEv(id) {
+  if (busy) return;
+  if (id !== ev) editing = false;
+  ev = id; seq++; showLast = false; sticky = false; error('');
+  if (id === 'new' || view === 'arch') view = 'manage';
+  app.querySelectorAll('.tab').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('onclick').indexOf("'" + id + "'") >= 0); });
+  fromCache(id, state, admRender);
+  poll('adminState', 'adm', admRender);
+}
+// הסטטוס של המתנדב באירוע
+function myStatus(e) {
+  if (!e.availability) return null;
+  if (e.approval === 'בוטל') return ['no', 'היציאה בוטלה'];
+  if (e.finished) return ['done', 'סיימת'];
+  if (e.arrived) return ['here', 'הגעת'];
+  if (e.departed) return ['way', 'יצאת'];
+  if (e.availability !== 'זמין') return ['no', 'לא זמין'];
+  if (e.approval === 'מאושר') return ['ok', 'זמין, אושרת'];
+  return e.approval === 'ממתין' ? ['wait', 'זמין, ממתין לאישור'] : ['no', 'לא אושרת'];
+}
+function volTabs(s) {
+  if (s.events.length < 2) return '';
+  return '<p class="muted">יש כמה אירועים פתוחים. בחר את האירוע:</p><div class="tabs" role="tablist" aria-label="אירועים פתוחים">' + s.events.map(function (e) {
+    return tab(s.mission && s.mission.id === e.id, "goVolEv('" + esc(e.id) + "')", e.address, e.title, 0, myStatus(e), e.stopped && !e.availability); // מי שכבר דיווח רואה את הסטטוס שלו
+  }).join('') + '</div>';
+}
+function goVolEv(id) {
+  if (busy) return;
+  volEv = id; seq++; draft = ''; sticky = false; error('');
+  fromCache(id, vstate, volRender);
+  poll('volunteerState', 'vol', volRender);
+}
+// הכתובת נשמרת כ"עיר, רחוב ומספר"
+function place(a) { var i = String(a).indexOf(','); return i < 0 ? [String(a).trim(), ''] : [a.slice(0, i).trim(), a.slice(i + 1).trim()]; }
+function join(city, street) { return city.replace(/,/g, ' ').trim() + (street ? ', ' + street : ''); }
+function facts(m) {
+  var p = place(m.address);
+  return '<dl class="facts">' + [['אופי האירוע', m.title], [m.age ? 'גיל האדם' : 'בן או בת', who(m)], ['מרחב', m.region], [p[1] ? 'עיר' : 'כתובת', p[0]], ['רחוב', p[1]], ['דרושים', m.need && (m.need === '1' ? 'מתנדב אחד' : m.need + ' מתנדבים')]]
+    .filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') +
+    (m.notes ? '<dt class="nt">הערות</dt><dd class="nt">' + esc(m.notes) + '</dd>' : '') + '</dl>';
+}
+function topline(m, extra) {
+  return '<div class="topline">' + (m.kind ? '<span class="pill ' + (m.kind === 'לידיעה' ? 'p-wait' : 'p-no') + '">' + esc(m.kind) + '</span>' : '') + (extra || '') + '<span class="muted">נפתח ' + hour(m.opened) + '</span></div>';
+}
+function crew(commander, leaders, empty) {
+  var i = String(commander || '').indexOf(','), name = i < 0 ? commander : commander.slice(0, i), role = i < 0 ? '' : commander.slice(i + 1).trim().replace(/אח["״]י מחוז /, '');
+  return '<div class="crew">' + (commander ? '<div><small>מפקד האירוע</small><b>' + esc(name) + '</b>' + (role ? '<em>' + esc(role) + '</em>' : '') + '</div>' : '') +
+    (leaders || empty ? '<div class="lead"><small>ראש הצוות</small><b>' + (esc(leaders) || empty) + '</b></div>' : '') + '</div>';
+}
+function volTimes(t) {
+  return '<div class="times">' + [['זמין', 'free'], ['בדרך', 'way'], ['בזירה', 'here'], ['סיום', 'done']].map(function (x, k) {
+    return '<div' + (t[k] ? ' class="s-' + x[1] + '"' : '') + '>' + x[0] + '<b>' + (t[k] ? hour(t[k]) : '&ndash;') + '</b></div>';
+  }).join('') + '</div>';
+}
+function ticks(read) { return '<span class="ticks' + (read ? ' read' : '') + '" role="img" aria-label="' + (read ? 'נקרא' : 'נשלח') + '"><svg viewBox="0 0 19 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6.5 5 10.5 13 1.5M7.5 9 9 10.5 17 1.5"/></svg></span>'; }
+// בועה אחת. out: הצד של מי שמסתכל. read: true או false לווי, ו-null בלי ווי
+function bubble(out, name, text, time, read, info) {
+  return '<div class="bub ' + (out ? 'out' : 'in') + '"' + (info === undefined ? '' : ' data-info="' + info + '"') + '>' + (name ? '<strong>' + esc(name) + '</strong>' : '') + esc(text) + '<small>' + esc(time) + (out && read !== null ? ticks(read) : '') + '</small></div>';
+}
+function lines(t) { return t ? String(t).split(/\n(?=[^\n:]+, \d\d:\d\d: )/) : []; }
+function isRead(a, i) { return !!(a && a[i] && a[i] !== '-'); }
+function missing(a, n) { var out = []; for (var i = 0; i < n; i++) if (!isRead(a, i)) out.push(i); return out; }
+function countLines(list) { return list.reduce(function (n, x) { return n + lines(x.replies).length; }, 0); }
+// שיחה, מהישנה לחדשה. mine: 'vol' במסך המתנדב, 'adm' במסך המפקד. rm: מה המתנדב כבר קרא
+function chat(list, side, rm, id) {
+  var k = 0, h = list.map(function (x) {
+    return (x.text ? bubble(side === 'vol', '', x.text, hour(x.time), side === 'vol' ? !!x.done : null) : '') + lines(x.replies).map(function (l) {
+      var p = /^([^\n:]+), (\d\d:\d\d): ([\s\S]*)$/.exec(l) || ['', 'מפקד', '', l];
+      return bubble(side === 'adm', p[1], p[3], p[2], rm ? isRead(rm, k++) : null);
+    }).join('');
+  }).join('');
+  return '<div class="chat"' + (id ? ' id="' + id + '"' : '') + '>' + (h || '<div class="none">עוד אין הודעות</div>') + '</div>';
+}
+function updatesChat(list, side, id, empty) {
+  return '<div class="chat"' + (id ? ' id="' + id + '"' : '') + '>' + (list.length ? list.map(function (u, i) {
+    if (side === 'vol') return bubble(false, u.by, u.text, hour(u.time), null);
+    if (side === 'arch') return bubble(true, u.by, u.text, hour(u.time), null);
+    var w = whoRead(i);
+    return bubble(true, u.by, u.text, hour(u.time), w.all, i) + (infoOf === i ? whoBox(w) : '');
+  }).join('') : '<div class="none">' + (empty || 'עוד אין עדכונים') + '</div>') + '</div>';
+}
+function sender(id, label, click, hint) {
+  return '<div class="send"><textarea id="' + id + '" rows="1" maxlength="500" aria-label="' + label + '" placeholder="' + (hint || 'הודעה') + '"></textarea><button aria-label="שליחה" title="שליחה" onclick="' + click + '"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M21.500 3 2.500 11.200l0 1.600L21.500 21l-3.600-7.700H9.500v-2.600h8.400z"/></svg></button></div>';
+}
+// מי קרא עדכון כללי: כל מי שיצא לאירוע. מי שסיים ולא קרא לא מעכב את הווי הכחול
+var infoOf = -1;
+function whoRead(i) {
+  var got = people.filter(function (p) { return p.availability && p.approval === 'מאושר' && (p.departed || p.arrived || isRead(p.ru, i)); });
+  var yes = got.filter(function (p) { return isRead(p.ru, i); }), no = got.filter(function (p) { return !isRead(p.ru, i) && !p.finished; });
+  return { yes: yes.map(function (p) { return p.name + ' ' + p.ru[i]; }), no: no.map(function (p) { return p.name; }), all: yes.length > 0 && !no.length };
+}
+function whoBox(w) {
+  return '<div class="who"><p>' + ticks(true) + '<b>קראו: ' + w.yes.length + '</b>' + (w.yes.length ? '<br>' + esc(w.yes.join(', ')) : '') + '</p><p>' + ticks(false) + '<b>עוד לא קראו: ' + w.no.length + '</b>' + (w.no.length ? '<br>' + esc(w.no.join(', ')) : '') + '</p><button class="light" onclick="showInfo(-1)">סגירה</button></div>';
+}
+function showInfo(i) { infoOf = i; if (state) admRender(state); }
+(function () { // לחיצה ארוכה על עדכון מציגה מי קרא
+  var t = null, x = 0, y = 0;
+  function hit(e) { var b = e.target.closest && e.target.closest('[data-info]'); return b ? +b.getAttribute('data-info') : -1; }
+  function off() { clearTimeout(t); t = null; }
+  app.addEventListener('pointerdown', function (e) { var i = hit(e); off(); if (i < 0) return; x = e.clientX; y = e.clientY; t = setTimeout(function () { showInfo(i); }, 500); });
+  app.addEventListener('pointermove', function (e) { if (t && Math.abs(e.clientX - x) + Math.abs(e.clientY - y) > 12) off(); });
+  ['pointerup', 'pointercancel'].forEach(function (n) { app.addEventListener(n, off); });
+  app.addEventListener('contextmenu', function (e) { var i = hit(e); if (i >= 0) { e.preventDefault(); off(); showInfo(i); } });
+})();
+// ווייז: לנקודה המדויקת כשהיא נמצאה, ואחרת חיפוש של "רחוב ומספר, עיר"
+function street(t) { return /\d/.test(t) && !/^(רחוב|רח['׳]|שדרות|שד['׳]|דרך|סמטת|סמטה|כביש|כיכר|ככר|שכונת|שכונה|מתחם|צומת|מחלף|אזור|פארק|קיבוץ|מושב)(\s|$)/.test(t) ? 'רחוב ' + t : t; }
+function waze(m, nav) {
+  var p = place(m.address);
+  return 'https://waze.com/ul?navigate=yes&' + (nav ? 'll=' + nav[0] + '%2C' + nav[1] : 'q=' + encodeURIComponent((p[1] ? street(p[1]) + ', ' : '') + p[0]));
+}
+function wazeCheck(m) {
+  var x = m.spot, ok = x && x.exact;
+  return (ok ? '<p style="margin:12px 0">ניווט ב-Waze אל: <b>' + esc(x.found || m.address) + '</b><br>' : '<p class="other" style="margin:12px 0;font-size:15px"><b>הכתובת לא נמצאה במדויק.</b><br>Waze יחפש לפי הטקסט ועלול לטעות. כדאי לבדוק את שם העיר, הרחוב ומספר הבית.<br>') +
+    '<a href="' + esc(waze(m, ok ? [x.lat, x.lng] : null)) + '">בדיקה ב-Waze</a></p>';
+}
+function intl(p) { return String(p).replace(/\D/g, '').replace(/^0/, '972'); }
+
+// מעבר בין מסך מפקד למסך מתנדב באותו מכשיר
+function goAdm() { if (wait(goAdm)) return; leave(); seq++; news = []; save('mode', 'adm'); load('adm') ? admStart() : adminLoginScreen(); }
+function goVol() { if (wait(goVol)) return; leave(); seq++; news = []; save('mode', 'vol'); load('vol') ? volStart() : loginScreen(); }
+// מעבר בין המסכים, למעלה. במסך המתנדב הוא מופיע רק למפקד
+var GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.700 1.700 0 0 0 .34 1.870l.06.06a2 2 0 1 1-2.830 2.830l-.06-.06a1.700 1.700 0 0 0-2.880 1.200V21a2 2 0 1 1-4 0v-.09a1.700 1.700 0 0 0-2.910-1.150l-.06.06a2 2 0 1 1-2.830-2.830l.06-.06A1.700 1.700 0 0 0 3.090 14H3a2 2 0 1 1 0-4h.09a1.700 1.700 0 0 0 1.150-2.910l-.06-.06a2 2 0 1 1 2.830-2.830l.06.06A1.700 1.700 0 0 0 10 3.090V3a2 2 0 1 1 4 0v.09a1.700 1.700 0 0 0 2.910 1.150l.06-.06a2 2 0 1 1 2.830 2.830l-.06.06A1.700 1.700 0 0 0 20.910 10H21a2 2 0 1 1 0 4h-.09a1.700 1.700 0 0 0-1.510 1z"/></svg>';
+function switcher(on, extra, gear) {
+  return '<div class="topbar">' + (on ? '<div class="switch"><button aria-pressed="' + (on === 'vol') + '"' + (on === 'vol' ? '' : ' onclick="goVol()"') + '>מסך מתנדב</button><button aria-pressed="' + (on === 'adm') + '"' + (on === 'adm' ? '' : ' onclick="goAdm()"') + '>מסך מפקד' + (on === 'vol' && load('adm') && allNew() ? '<i>' + allNew() + '</i>' : '') + '</button></div>' : '') + (extra || '') + (gear ? '<button class="gear" aria-label="הגדרות" title="הגדרות" aria-pressed="' + (view === 'staff' || view === 'mycode') + '" onclick="openSet()">' + GEAR + '</button>' : '') + '</div>';
+}
+
+/* ----- מתנדב ----- */
+function loginScreen() {
+  stopPoll(); active = ''; news = []; drawNews();
+  show('<div class="card"><h1>הזדהות</h1><p class="muted">הכניסה נשמרת במכשיר הזה.</p>' +
+    '<label for="ph">טלפון</label><input id="ph" type="tel" autocomplete="tel">' +
+    '<label for="ps">מספר תעודת מעבר</label><input id="ps" inputmode="numeric" placeholder="לדוגמה: 7 או 0007">' +
+    '<button onclick="doLogin()">כניסה</button></div>' +
+    '<button class="light" onclick="goAdm()">כניסת מפקד</button><button class="light" onclick="goExt()">כניסת גורם חוץ</button>');
+}
+function doLogin() {
+  call('login', [val('ph'), val('ps')], function (t) { save('vol', t); volStart(); });
+}
+
+/* ----- גורם חוץ: צפייה בלבד ----- */
+function goExt() { if (wait(goExt)) return; seq++; news = []; save('mode', 'ext'); load('ext') ? extStart() : extLoginScreen(); }
+function extStart() { show('<p>טוען...</p>'); poll('externalState', 'ext', extRender); }
+function extLoginScreen() {
+  stopPoll(); active = ''; news = []; drawNews();
+  show('<div class="card"><h1>כניסת גורם חוץ</h1><p class="muted">הקוד נשלח אליך ממפקד היחידה.</p>' +
+    '<label for="xp">טלפון</label><input id="xp" type="tel" autocomplete="tel">' +
+    '<label for="xc">קוד כניסה, 6 ספרות</label><input id="xc" inputmode="numeric" maxlength="6" autocomplete="off">' +
+    '<button onclick="extLogin()">כניסה</button></div><button class="light" onclick="goVol()">חזרה</button>');
+}
+function extLogin() { call('externalLogin', [val('xp'), val('xc')], function (t) { save('ext', t); extStart(); }); }
+function extOut() { ask('להתנתק מהמכשיר הזה?', function () { save('ext', ''); goVol(); }); }
+function goExtEv(id) {
+  if (busy) return;
+  volEv = id; seq++; sticky = false; error('');
+  fromCache(id, null, extRender);
+  poll('externalState', 'ext', extRender);
+}
+function extRender(s) {
+  shownOf.ext = s;
+  var m = s.mission, h = '<p class="muted">' + esc(s.name) + ' · ' + esc(s.role) + ' · צפייה בלבד</p>';
+  var out = '<button class="light" onclick="extOut()">התנתקות</button>';
+  if (!m) { show(h + '<div class="card none"><h1>אין אירועים פתוחים</h1><p>הדף מתרענן לבד.</p></div>' + out); return; }
+  volEv = m.id; cache[m.id] = s;
+  if (s.events.length > 1) h += '<div class="tabs" role="tablist" aria-label="אירועים פתוחים">' + s.events.map(function (e) {
+    return tab(e.id === m.id, "goExtEv('" + esc(e.id) + "')", e.address, e.title);
+  }).join('') + '</div>';
+  h += '<div class="card"><h1>' + esc(m.title) + '</h1>' + (m.kind ? '<p><span class="pill ' + (m.kind === 'לידיעה' ? 'p-wait' : 'p-no') + '">' + esc(m.kind) + '</span></p>' : '') +
+    '<p>מרחב ' + esc(m.region) + ', ' + esc(m.address) + '</p><p class="muted">נפתח ' + esc(m.opened) + '</p>' +
+    (m.commander ? '<p>מפקד האירוע: <b>' + esc(m.commander) + '</b></p>' : '') + (m.leader ? '<p>ראש צוות: <b>' + esc(m.leader) + '</b></p>' : '') + '</div>';
+  var groups = [['way', 'בדרך לזירה', function (p) { return p.departed && !p.arrived && !p.finished; }], ['here', 'בזירה', function (p) { return p.arrived && !p.finished; }],
+    ['ok', 'אושרו, טרם יצאו', function (p) { return !p.departed && !p.arrived && !p.finished; }], ['done', 'סיימו', function (p) { return p.finished; }]];
+  groups.forEach(function (g) {
+    var list = s.people.filter(g[2]);
+    if (!list.length && g[0] !== 'way' && g[0] !== 'here') return;
+    h += '<div class="card"><p class="status"><span class="pill p-' + g[0] + '">' + g[1] + ': ' + list.length + '</span></p>' + list.map(function (p) {
+      var t = [['יצא', p.departed], ['הגיע', p.arrived], ['סיים', p.finished]].filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ' ' + hour(x[1]); }).join(' · ');
+      return '<div class="person"><b>' + esc(p.name) + '</b>' + (t ? '<div class="muted">' + t + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  });
+  show(h + out);
+}
+
+function volStart() { warmShow('vol', volRender); poll('volunteerState', 'vol', volRender); }
+
+/* מיקום חד פעמי ברגע הדיווח. מחפש עד 15 שניות דיוק של 5 מטר, ושולח את הטוב ביותר שנמצא */
+var geoMsg = '';
+function geoSay(t) { geoMsg = t; var e = document.getElementById('geo'); if (e) { e.textContent = t; e.hidden = !t; } }
+/* מיקום חי: כל עוד הדף פתוח מול העיניים, מ"אני זמין" ועד הסיום. הטלפון עוצר את זה כשעוברים לאפליקציה אחרת */
+var live = { id: '', watch: null, pos: null, sent: null, at: 0, busy: false, stop: 0, no: false };
+function liveId() {
+  var m = vstate && vstate.mission, r = m && vstate.report;
+  return r && load('vol') && load('mode') !== 'ext' && !live.no && !document.hidden && navigator.geolocation && r.availability === 'זמין' && (r.approval === 'מאושר' || r.approval === 'ממתין') && !r.finished && Date.now() > live.stop ? m.id : '';
+}
+function liveTick() {
+  var id = liveId(), now = Date.now();
+  if (!id) { if (live.watch !== null) navigator.geolocation.clearWatch(live.watch); live.watch = live.pos = null; return; }
+  if (live.id !== id) { live.id = id; live.sent = null; live.at = 0; }
+  if (live.watch === null) live.watch = navigator.geolocation.watchPosition(function (p) { live.pos = p.coords; }, function (e) { if (e.code === 1) { live.no = true; live.sent = null; } }, { enableHighAccuracy: true, maximumAge: 4000, timeout: 30000 });
+  if (!live.pos || live.busy) return;
+  var here = { lat: live.pos.latitude, lng: live.pos.longitude }, moved = live.sent ? far(live.sent, here) * 1000 : 1e9;
+  if (now - live.at < 9000 || (moved < 20 && now - live.at < 45000)) return;
+  live.busy = true; live.at = now;
+  google.script.run.withSuccessHandler(function (ok) { live.busy = false; if (ok) live.sent = here; else live.stop = Date.now() + 20000; })
+    .withFailureHandler(function () { live.busy = false; }).sendLive(load('vol'), id, here.lat, here.lng, live.pos.accuracy);
+  setTimeout(function () { live.busy = false; }, 20000);
+}
+setInterval(liveTick, 2000);
+function locate() {
+  var id = missionId, best = null, watchId = null, timer = null, done = false;
+  if (!navigator.geolocation) { geoSay('הטלפון לא תומך בשיתוף מיקום. הדיווח עצמו נשלח.'); return; }
+  function end(why) {
+    if (done) return;
+    done = true; clearTimeout(timer); if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    if (!best) { geoSay(why || 'לא הצלחתי לאתר מיקום. הדיווח עצמו נשלח.'); return; }
+    push(0);
+  }
+  function push(n) {
+    if (queue.length || busy) { setTimeout(function () { push(n); }, 300); return; } // קודם נשמר הדיווח עצמו
+    google.script.run.withSuccessHandler(function () { geoSay(''); })
+      .withFailureHandler(function () { if (n < 2) setTimeout(function () { push(n + 1); }, 2000); else geoSay('המיקום לא נשלח. הדיווח עצמו נשלח.'); })
+      .sendLocation(load('vol'), id, best.latitude, best.longitude, best.accuracy);
+  }
+  timer = setTimeout(function () { end(''); }, 15000);
+  watchId = navigator.geolocation.watchPosition(function (p) {
+    if (!best || p.coords.accuracy < best.accuracy) best = p.coords;
+    if (best.accuracy <= 5) end('');
+  }, function (e) { if (e.code === 1) end('המיקום חסום בטלפון, ולכן לא נשלח. הדיווח עצמו נשלח.'); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+}
+
+var missionId = '';
+var vstate = null;
+function rep(a) {
+  if (a === 'available') { save('told', '1'); locate(); } else geoSay('');
+  quick('sendReport', [load('vol'), missionId, a], function (s) {
+    var r = s.report, e = s.events.filter(function (x) { return x.id === s.mission.id; })[0];
+    if (e) {
+      if (a === 'available' || a === 'unavailable') { e.availability = a === 'available' ? 'זמין' : 'לא זמין'; e.approval = 'ממתין'; e.departed = e.arrived = e.finished = e.leader = false; }
+      else e[a] = true;
+      remember(s.events); // שינוי שהמתנדב עשה בעצמו לא מקפיץ חלון
+    }
+    if (a === 'available' || a === 'unavailable') s.report = { availability: a === 'available' ? 'זמין' : 'לא זמין', reported: clock(), approval: 'ממתין', departed: '', arrived: '', finished: '', personal: '', approver: '' };
+    else if (r && !r[a]) r[a] = clock();
+  }, vstate, volRender);
+}
+function finish() { rep('finished'); }
+// נפתח רק באירוע פעיל אחרי "סיימתי", ונסגר אחרי השליחה
+function personalCard(id, title, saved, noShow) {
+  if (saved) return '<div class="card"><p class="status">הדו״ח האישי נשלח למפקד. תודה!</p></div>';
+  return '<div class="card"><h1>דו״ח אירוע אישי</h1><p class="muted">' + esc(title) + '</p>' +
+    '<label for="prs_' + esc(id) + '">סיכום הפעולות שלך באירוע</label><p class="muted">כתוב כאן ולחץ על הכפתור. הדו״ח יופיע במסך המפקד.</p>' +
+    '<textarea id="prs_' + esc(id) + '" rows="7" maxlength="4000"' + (noShow ? ' placeholder="לדוגמה: ביטלתי לפני שהגעתי, בגלל..."' : '') + '></textarea>' +
+    '<button onclick="sendPrs(\'' + esc(id) + '\')">שליחת הדו״ח למפקד</button></div>';
+}
+function sendPrs(id) { call('sendPersonal', [load('vol'), id, val('prs_' + id)], volRender); }
+/* תמונה למפקד: בוחרים, רואים, ורק אז שולחים */
+var draft = '', picker = null, lastVol = null;
+function photoCard(s) {
+  lastVol = s;
+  return '<div class="card"><p class="status">תמונה למפקד</p>' +
+    '<p class="muted"><b>אין לצלם נפטרים, פנים, מסמכים או לוחיות רישוי.</b> מצלמים רק דרכי גישה, חסימות, ציוד ומצב כללי. לא שומרים ולא מעבירים הלאה.</p>' +
+    (draft ? '<img class="photo" alt="התמונה שנבחרה" src="' + draft + '"><label for="cap">כיתוב (לא חובה)</label><input id="cap" maxlength="200">' +
+      '<button id="send_photo" class="green" onclick="sendPhoto()">שליחת התמונה למפקד</button><button class="light" onclick="setDraft(\'\')">ביטול</button>'
+      : '<div class="row"><button onclick="pickPhoto(true)">פתיחת מצלמה</button><button class="light" onclick="pickPhoto(false)">בחירה מהגלריה</button></div>') +
+    (s.photos ? '<p class="muted">נשלחו ' + s.photos + ' תמונות</p>' : '') + '</div>';
+}
+function setDraft(d) { draft = d; volRender(lastVol); }
+function pickPhoto(camera) {
+  // באייפון הבורר חייב להיות חלק מהדף, אחרת התמונה לא תמיד חוזרת
+  if (picker) picker.remove();
+  picker = document.createElement('input');
+  picker.style.cssText = 'position:fixed;top:0;opacity:0;width:1px;height:1px;padding:0;border:0';
+  document.body.appendChild(picker);
+  picker.type = 'file'; picker.accept = 'image/*';
+  if (camera) picker.setAttribute('capture', 'environment');
+  picker.onchange = function () {
+    var f = picker.files[0];
+    if (!f) return;
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onerror = function () { URL.revokeObjectURL(url); error('לא הצלחתי לפתוח את התמונה. נסה לצלם שוב דרך הכפתור פתיחת מצלמה.'); };
+    img.onload = function () {
+      // הקטנה לפני שליחה. זה גם מוחק מהתמונה את נתוני המיקום
+      var k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); error('');
+      setDraft(c.toDataURL('image/jpeg', 0.72));
+    };
+    img.src = url;
+  };
+  picker.click();
+}
+function sendPhoto() {
+  if (busy) { error('הדף עסוק, נסה שוב בעוד רגע.'); return; }
+  call('addPhoto', [load('vol'), missionId, draft, val('cap')], function (s) { draft = ''; document.getElementById('cap').value = ''; volRender(s); });
+  var b = document.getElementById('send_photo');
+  if (b) b.textContent = 'שולח תמונה, נא להמתין...';
+}
+function sendMsg() {
+  call('sendMessage', [load('vol'), missionId, val('msg')], function (s) { document.getElementById('msg').value = ''; volRender(s); });
+}
+// הבאנר הנע נטען פעם אחת ונשמר במכשיר. מופיע רק אצל מתנדב מחובר, כשאין אירוע פתוח
+var bannerAsked = false;
+function banner(on) {
+  var box = document.getElementById('banner'), d = on && load('banner11');
+  if (d && !box.firstChild) { box.innerHTML = '<div></div>'; box.firstChild.style.backgroundImage = 'url(' + d + ')'; }
+  box.hidden = !d;
+  if (!on || d || bannerAsked) return;
+  bannerAsked = true;
+  google.script.run.withSuccessHandler(function (x) { save('banner10', ''); save('banner11', x); if (active === 'vol' && vstate && !vstate.mission) banner(true); })
+    .withFailureHandler(function () { bannerAsked = false; }).banner(load('vol'));
+}
+function openMine() {
+  leave(); stopPoll(); error('');
+  show('<button class="light" style="margin:0 0 14px" onclick="volStart()">חזרה</button><div class="card"><h1>האירועים שלי</h1><p>טוען...</p></div>');
+  call('myArchive', [load('vol')], function (list) {
+    show('<button class="light" style="margin:0 0 14px" onclick="volStart()">חזרה</button><div class="card"><h1>האירועים שלי</h1><p class="muted">' + (list.length ? 'אירועים שיצאת אליהם: ' + list.length : 'עוד אין אירועים שהסתיימו.') + '</p></div>' + list.map(function (e) {
+      var p = place(e.address);
+      return '<div class="card"><p class="status" style="margin-top:0">' + esc(String(e.date).split(' ')[0]) + '</p><dl class="facts"><dt>אופי האירוע</dt><dd>' + esc(e.title) + '</dd><dt>' + (p[1] ? 'עיר' : 'כתובת') + '</dt><dd>' + esc(p[0]) + '</dd>' + (p[1] ? '<dt>רחוב</dt><dd>' + esc(p[1]) + '</dd>' : '') + '</dl>' +
+        '<div class="times" style="grid-template-columns:repeat(3,1fr)">' + [['יציאה', e.departed, 'way'], ['הגעה', e.arrived, 'here'], ['סיום', e.finished, 'done']].map(function (x) { return '<div' + (x[1] ? ' class="s-' + x[2] + '"' : '') + '>' + x[0] + '<b>' + (x[1] ? hour(x[1]) : '&ndash;') + '</b></div>'; }).join('') + '</div></div>';
+    }).join(''));
+  });
+}
+// שתי לשוניות מתחת לאירוע: "פרטי אירוע" מימין, והעדכונים לכולם משמאל
+var volTab = 'mine';
+function ack(kind, list) {
+  quick('markSeen', [load('vol'), missionId, kind, list], function (s) {
+    if (!s.report) return;
+    var a = s.report[kind === 'u' ? 'ru' : 'rm'] = (s.report[kind === 'u' ? 'ru' : 'rm'] || []).slice();
+    list.forEach(function (i) { while (a.length < i) a.push('-'); a[i] = hour(clock()); });
+  }, vstate, volRender);
+}
+function ackBtn(kind, list) { return list.length ? '<button class="ack" onclick="ack(\'' + kind + '\', [' + list.join(',') + '])">אישור קריאה</button>' : ''; }
+function setVolTab(t) { volTab = t; volRender(vstate); }
+function volRender(s) {
+  vstate = shownOf.vol = s;
+  if (s.mission) cache[s.mission.id] = s;
+  var h = switcher(s.cmd || load('adm') ? 'vol' : '', '<button onclick="openMine()">האירועים שלי</button>') + '<div class="me"><b>' + esc(s.name) + '</b><span>תעודה ' + esc(s.pass) + '</span></div>';
+  var m = s.mission, r = s.report;
+  watchVol(s.events);
+  if (!m) { geoMsg = ''; show(h + '<div class="card none"><h1>אין אירועים פתוחים</h1><p>הדף מתרענן לבד.</p></div>', true); return; }
+  missionId = m.id;
+  if (r || volEv !== m.id) volEv = r ? m.id : volEv && !s.events.some(function (e) { return e.id === volEv; }) ? '' : volEv;
+  h += volTabs(s);
+  var here = s.events.filter(function (e) { return e.id === m.id; })[0], my = here && myStatus(here);
+  var ok = r && r.approval === 'מאושר', full = m.stopped && (!r || r.availability !== 'זמין');
+  var ups = m.updates || [], talk = s.messages || [], newU = missing(r && r.ru, ups.length), newM = missing(r && r.rm, countLines(talk));
+  function vt(t, name, n) { return '<button aria-pressed="' + ((volTab === 'all') === (t === 'all')) + '" onclick="setVolTab(\'' + t + '\')">' + name + (n ? '<i>' + n + '</i>' : '') + '</button>'; }
+  h += '<div class="duo">' + vt('mine', 'פרטי אירוע', newM.length) + vt('all', 'עדכונים', newU.length) + '</div>';
+  if (volTab === 'all') {
+    show(h + '<div class="wa-box"><div class="hd"><b>עדכונים מהמפקדים</b><span class="muted">לכל המתנדבים</span></div>' + updatesChat(ups, 'vol', 'ch_all', r && r.departed ? '' : 'העדכונים מופיעים כאן אחרי שיוצאים לאירוע') +
+      (newU.length ? ackBtn('u', newU) : ups.length ? '<p class="muted tip" style="padding-top:9px">' + ticks(true) + ' אישרת קריאה</p>' : '') + '</div>');
+    return;
+  }
+  h += '<div class="card">' + topline(m, my ? '<span class="pill p-' + my[0] + '">' + my[1] + '</span>' : '') + facts(m) +
+    (m.kind === 'לידיעה' ? '<p class="muted">דיווח על צפי פתיחת הזירה יישלח בהמשך</p>' : '') + crew(m.commander, m.leader) +
+    (m.isLeader ? '<p class="status">אתה ראש צוות באירוע הזה</p>' : '') +
+    volTimes([r && r.availability === 'זמין' && r.reported, r && r.departed, r && r.arrived, r && r.finished]) +
+    '<p class="muted" id="geo" role="status"' + (geoMsg ? '' : ' hidden') + '>' + esc(geoMsg) + '</p>';
+  if (ok) {
+    h += (r.departed || r.finished ? '' : '<button class="green" onclick="rep(\'departed\')">יצאתי</button>') +
+      (r.arrived || r.finished ? '' : '<button onclick="rep(\'arrived\')">הגעתי</button>') +
+      (r.arrived && !r.finished ? '<button class="red" onclick="finish()">סיימתי</button>' : '') +
+      (r.finished ? '' : '<a class="btn ' + (r.arrived ? 'light' : '') + '" href="' + esc(waze(m, m.nav)) + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 21l8-4 8 4z"/></svg>ניווט ב-Waze</a>');
+  } else if (r && r.approval === 'בוטל') {
+    h += '<p class="status">' + esc(r.approver) + ' ביטל את היציאה שלך. אין צורך להגיע, תודה רבה!</p>';
+  } else if (r && r.availability === 'זמין') {
+    h += '<p class="status">' + (r.approval === 'לא אושר' ? (r.approver ? esc(r.approver) + ' דחה את בקשתך.' : 'לא אושרת למשימה הזו.') + ' תודה על הזמינות.' : 'דיווחת זמין. ממתין לאישור.') + '</p>';
+  } else if (r) {
+    h += '<p class="status">דיווחת שאתה לא זמין.</p>';
+  }
+  if (full) h += '<p class="status">אין צורך במתנדבים נוספים באירוע הזה. תודה רבה!</p>';
+  else if (!r || r.availability !== 'זמין') h += '<button class="yellow" onclick="rep(\'available\')">אני זמין</button>' + (load('told') ? '' : '<p class="muted">מרגע הדיווח ועד הסיום, כשהאפליקציה פתוחה, המפקדים רואים במפה איפה אתה. המיקום נמחק בסיום האירוע.</p>'); // ההסבר מופיע רק עד הדיווח הראשון במכשיר
+  if (full ? false : !r || (r.availability === 'זמין' && r.approval !== 'לא אושר' && r.approval !== 'בוטל' && !r.arrived && !r.finished))
+    h += '<button class="light" onclick="rep(\'unavailable\')">' + (r ? 'כבר לא זמין' : 'לא זמין') + '</button>';
+  h += '</div>';
+  if (ok && r.finished) h += personalCard(m.id, m.title, r.personal, !r.arrived);
+  // אחרי הסיום נשארת רק תיבת הדו״ח האישי, והשיחה לקריאה
+  if (talk.length || (ok && !r.finished)) h += '<div class="wa-box"><div class="hd"><b>התכתבות עם המפקד</b></div>' + chat(talk, 'vol', r && r.rm, 'ch_vol') + ackBtn('m', newM) +
+    (r && r.finished ? '' : sender('msg', 'הודעה למפקד', 'sendMsg()', 'הודעה למפקד')) + '</div>';
+  if (ok && r.arrived && !r.finished) h += photoCard(s);
+  show(h);
+}
+
+/* ----- מפקד ----- */
+function adminLoginScreen() {
+  stopPoll(); active = ''; news = []; drawNews();
+  show('<div class="card"><h1>כניסת מפקד</h1><label for="code">קוד מפקד</label><input id="code" type="password" autocapitalize="off" autocomplete="off"><p class="muted">בכניסה הראשונה: הקוד שקיבלת מהמנהל הכללי. אחריה תבחר קוד משלך.</p>' +
+    '<button onclick="doAdmin()">כניסה</button></div><button class="light" onclick="goVol()">חזרה</button>');
+}
+function doAdmin() {
+  var c = val('code');
+  call('adminLogin', [c], function (key) { save('adm', key); admStart(); });
+}
+function admStart() { warmShow('adm', admRender); poll('adminState', 'adm', admRender); }
+function adm(fn, args) { call(fn, [load('adm')].concat(args || []), admRender); }
+
+function options(list, chosen) {
+  return list.map(function (c) { return '<option' + (c === chosen ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
+}
+var TYPES = ['תאונה קטלנית', 'אירוע מב״ט', 'לאחר התאבדות', 'נפילה מגובה', 'פיצוץ', 'שריפה', 'תלייה', 'אחר'];
+// השדה החופשי מופיע רק כשבוחרים "אחר"
+function typeBox() { var t = document.getElementById('t'), b = document.getElementById('tb'); if (t && b) b.hidden = t.value !== 'אחר'; }
+function numbers(chosen) {
+  var h = '<option value="">בחירה</option>';
+  for (var i = 1; i <= 299; i++) h += '<option' + (String(chosen) === String(i) ? ' selected' : '') + '>' + i + '</option>';
+  return h;
+}
+function form(s) {
+  return '<div class="card"><h1>הקפצה חדשה</h1>' +
+  '<label for="kd">סוג ההקפצה</label><select id="kd"><option value="">בחירה</option><option>יציאה מיידית</option><option>לידיעה</option></select>' +
+  '<label for="t">סוג האירוע</label><select id="t" onchange="typeBox()"><option value="">בחירה</option>' + options(TYPES) + '</select>' +
+  '<div id="tb" hidden><label for="t2">פירוט סוג האירוע</label><input id="t2" maxlength="80"></div>' +
+  '<div class="row"><div><label for="og">בן או בת</label><select id="og"><option value="">לא ידוע</option><option>בן</option><option>בת</option></select></div>' +
+  '<div><label for="age">גיל</label><input id="age" inputmode="numeric" maxlength="3" placeholder="לדוגמה: 50"></div></div>' +
+  '<label for="rg">מרחב</label><select id="rg"><option value="">בחירה</option><option>שפלה</option><option>שרון</option><option>אייל</option></select>' +
+  '<label for="cy">עיר</label><input id="cy" placeholder="לדוגמה: פתח תקווה"><label for="ad">רחוב ומספר בית</label><input id="ad" placeholder="לדוגמה: וולפסון 60">' +
+  (s.owner ? '<label for="cm">מפקד האירוע (לא ניתן לשינוי אחרי הפתיחה)</label><select id="cm">' + options(s.commanders, s.me) + '</select>' : '<p>מפקד האירוע: <b>' + esc(s.me) + '</b></p>') +
+  '<label for="nd">כמה מתנדבים דרושים (ב״לידיעה״ אפשר בלי לבחור)</label><select id="nd">' + numbers('') + '</select>' +
+  '<label for="n">הערות (יופיעו למתנדבים ולמפקדים בפרטי האירוע)</label><textarea id="n" rows="2"></textarea>' +
+  '<button class="green" onclick="openM()">פתיחת משימה</button></div>';
+}
+function openM() {
+  var t = val('t') === 'אחר' ? val('t2') : val('t');
+  if (!t) { error(val('t') ? 'בחרת אחר. צריך לכתוב את סוג האירוע.' : 'חובה לבחור סוג אירוע.'); return; }
+  if (!val('cy')) { error('חובה למלא עיר.'); return; }
+  opening = Date.now();
+  adm('openMission', [{ title: t, region: val('rg'), need: val('nd'), kind: val('kd'), gender: val('og'), age: val('age'), commander: state.owner ? val('cm') : '', address: join(val('cy'), val('ad')), notes: val('n') }]);
+}
+// סיום אירוע: סיכום קצר, ואז הדוח המוכן לשליחה
+function closeM() {
+  if (wait(closeM)) return;
+  stopPoll();
+  var out = people.filter(function (p) { return p.approval === 'מאושר' && p.departed && !p.arrived && !p.finished; }).map(function (p) { return p.name; });
+  var still = people.filter(function (p) { return p.arrived && !p.finished; }).map(function (p) { return p.name; });
+  var noRep = people.filter(function (p) { return p.finished && !p.personal; }).map(function (p) { return p.name; });
+  show('<div class="card"><h1>סיום אירוע</h1>' +
+    (noRep.length ? '<p class="status">סיימו ועוד לא שלחו דו״ח אישי: ' + esc(noRep.join(', ')) + '</p>' : '') +
+    (still.length || noRep.length ? '<p class="muted">אחרי הסגירה כבר לא יוכלו לשלוח דו״ח אישי.</p>' : '') +
+    (still.length ? '<p class="status">עדיין לא דיווחו סיום: ' + esc(still.join(', ')) + '</p>' : '') +
+    (out.length ? '<p class="status">יצאו ולא דיווחו הגעה, ולכן לא ייכנסו לדוח: ' + esc(out.join(', ')) + '</p>' : '') +
+    '<p>סוג האירוע: <b>' + esc(current.title) + '</b></p><label for="gn">בן או בת</label><select id="gn"><option value="">בחירה</option>' + options(['בן', 'בת'], current.gender) + '</select>' +
+    '<label for="ga">גיל (אם ידוע)</label><input id="ga" inputmode="numeric" maxlength="3" value="' + esc(current.age) + '">' +
+    '<label for="sm">מה נעשה (לתקן אם שונה)</label><textarea id="sm" rows="3">גופה הועברה למכון לרפואה משפטית\nממצאים לקבורה</textarea>' +
+    '<button class="red" onclick="endM()">סגירת האירוע והפקת דוח</button>' +
+    '<button class="light" onclick="admStart()">חזרה</button></div>');
+}
+function endM() {
+  call('closeMission', [load('adm'), { gender: val('gn'), age: val('ga'), summary: val('sm') }], function (s) { showLast = true; ev = 'closed:' + s.last.id; view = 'manage'; admRender(s); poll('adminState', 'adm', admRender); });
+}
+function waReport(a, id) { a.href = 'https://wa.me/?text=' + encodeURIComponent(val('rpt_' + id)); }
+
+// נוסח הודעת ההקפצה לוואטסאפ
+function who(m) { return m.gender || m.age ? (m.gender || 'גיל') + (m.age ? ' ' + m.age : '') : ''; }
+function callText(m) {
+  var info = m.kind === 'לידיעה';
+  return ['*זימון ממצודה:*', m.title, who(m), 'מרחב ' + m.region + ' ' + m.address, m.need ? (m.need === '1' ? 'מתנדב אחד' : m.need + ' מתנדבים') : '']
+    .filter(String).join('\n') + (m.kind ? '\n\n*' + m.kind + '*' : '') + (info ? '\nדיווח על צפי פתיחת הזירה יישלח בהמשך' : '') +
+    '\n\n👇 *לחץ כאן לדיווח זמינות*\n' + (APP_URL + '?e=' + m.id);
+}
+// הודעה מקוצרת לקבוצת יוסי אמבולנס: בלי קישור, בלי גיל ומין ובלי כמות מתנדבים
+function ambulanceText(m) {
+  return 'מרחב: ' + m.region + '\nכתובת: ' + m.address + '\nאופי האירוע: ' + m.title;
+}
+function stopM() {
+  ask('לעצור את ההזנקה? מתנדבים שעוד לא דיווחו לא יוכלו לדווח זמין. מי שכבר דיווח או אושר לא מושפע.', function () { adm('stopCall', [true]); });
+}
+function stopText(m) { return '*אין צורך במתנדבים נוספים*\n' + m.title + '\nמרחב ' + m.region + ' ' + m.address + '\n\nתודה רבה לכל מי שנענה!\nמי שכבר אושר ממשיך כרגיל.'; }
+function immediate() {
+  if (!val('im')) { error('חובה לבחור כמה מתנדבים דרושים.'); return; }
+  adm('goImmediate', [val('im')]);
+}
+
+/* כל הדוחות האישיים בהודעה אחת */
+var allText = '';
+function allReports(m, list, arrived) {
+  if (!list.length) return '';
+  allText = '*ריכוז דו״חות אישיים - יחידת אח״י מחוז מרכז*\n' + String(m.opened).split(' ')[0] + '\nאירוע: ' + m.title + '\nמרחב ' + m.region + ', ' + m.address +
+    '\nהתקבלו ' + list.length + ' דו״חות מתוך ' + arrived + ' מתנדבים' +
+    list.slice().sort(function (a, b) { return a.pass - b.pass; }).map(function (x) { return '\n\n*' + x.pass + ' ' + x.name + '*\n' + (x.personal || x.text); }).join('');
+  var url = 'https://wa.me/?text=' + encodeURIComponent(allText), long = url.length > 8000;
+  return '<div class="card"><p class="status">ריכוז דו״חות אישיים: ' + list.length + ' מתוך ' + arrived + ' מתנדבים</p>' +
+    (long ? '<p class="muted">הטקסט ארוך מדי למעבר ישיר לוואטסאפ. לוחצים על העתקה, ומדביקים בקבוצה.</p>' : '<a class="btn green" href="' + esc(url) + '">שליחת כל הדו״חות בהודעה אחת</a>') +
+    '<button class="' + (long ? 'green' : 'light') + '" onclick="copyAll(this)">העתקת כל הדו״חות</button>' +
+    '<details><summary>תצוגה מקדימה</summary><div class="text">' + esc(allText) + '</div></details></div>';
+}
+function copyAll(b) {
+  var t = document.createElement('textarea');
+  t.value = allText; t.style.position = 'fixed'; t.style.opacity = '0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, allText.length);
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  t.remove();
+  b.textContent = ok ? 'הועתק. אפשר להדביק בוואטסאפ' : 'ההעתקה נחסמה. סמנו את הטקסט בתצוגה המקדימה';
+}
+
+/* דשבורד: ריבוע לכל מתנדב */
+var view = 'manage', state = null;
+// הדוח מוצג מיד אחרי סגירת אירוע. בכניסה רגילה נפתחת ישר הקפצה חדשה
+var showLast = false;
+function setView(v) { view = v; admRender(state); }
+function status(p) {
+  if (p.approval === 'בוטל') return ['no', 'בוטל, אין צורך'];
+  if (p.finished) return ['done', p.arrived ? 'סיים נוכחות' : 'סיים בלי הגעה'];
+  if (p.arrived) return ['here', 'בזירה'];
+  if (p.departed) return ['way', 'בדרך'];
+  if (p.availability !== 'זמין') return ['no', 'לא זמין'];
+  if (p.approval === 'מאושר') return ['ok', 'אושר, טרם יצא'];
+  if (p.approval === 'ממתין') return ['wait', 'ממתין לאישור'];
+  return ['no', 'נדחה'];
+}
+// סינון הכרטיסים לפי הריבוע שנלחץ ולפי החיפוש
+var pick = '';
+function choose(k) { pick = pick === k ? '' : k; search(); }
+function search() {
+  var q = document.getElementById('q');
+  if (!q) return;
+  var t = q.value.trim(), shown = 0;
+  app.querySelectorAll('[data-find]').forEach(function (e) {
+    var none = e.getAttribute('data-st') === 'all none';
+    // חיפוש מתוך "הוזנקו" מחפש בכל המתנדבים, גם אלה שכבר הגיבו
+    var by = pick === 'all' && t ? '' : pick;
+    var ok = (by ? true : !none || !!t) && (!by || e.getAttribute('data-st').split(' ').indexOf(by) >= 0) && (!t || e.getAttribute('data-find').indexOf(t) >= 0);
+    e.hidden = !ok; if (ok) shown++;
+  });
+  var title = '';
+  app.querySelectorAll('[data-pick]').forEach(function (b) {
+    var on = b.getAttribute('data-pick') === pick;
+    b.setAttribute('aria-pressed', on);
+    if (on && pick) title = pick === 'all' ? (t ? 'תוצאות חיפוש' : 'הוזנקו ועוד לא הגיבו') : b.getAttribute('data-name');
+  });
+  document.getElementById('which').textContent = (title || (t ? 'תוצאות חיפוש' : 'כל מי שדיווח')) + ': ' + shown;
+}
+function hour(t) { return esc(String(t).split(' ')[1] || ''); }
+// לחיצה על השם פותחת צ'אט וואטסאפ עם המתנדב
+function nameLink(p) { return '<a class="name" href="https://wa.me/' + intl(p.phone) + '">' + esc(p.name) + '</a>'; }
+function unreadOf(s, t) { return s.messages.some(function (x) { return x.token === t && !x.done; }); }
+/* מפת המתנדבים: המיקום מרגע דיווח הזמינות. הרקע מ-OpenStreetMap */
+var CAR = '<svg viewBox="0 0 34 24" fill="currentColor" aria-hidden="true"><path d="M8.2 4h14.2c1 0 1.9.5 2.4 1.3L28 11l3.2 1.2c1 .4 1.8 1.4 1.8 2.5V18c0 .8-.7 1.5-1.5 1.5H30a4 4 0 0 1-8 0H12a4 4 0 0 1-8 0H2.5C1.700 19.500 1 18.800 1 18v-4c0-1.300.9-2.400 2.200-2.700L4.400 11l1.500-5.200C6.200 4.700 7.100 4 8.200 4zm.9 2.500L7.700 11H14V6.500zm7.400 0V11h8.300l-2.500-4.500z"/><circle cx="8" cy="19.500" r="2.500"/><circle cx="26" cy="19.500" r="2.500"/></svg>';
+function world(lat, lng, z) {
+  var n = 256 * Math.pow(2, z), r = Math.sin(lat * Math.PI / 180);
+  return { x: (lng + 180) / 360 * n, y: (0.5 - Math.log((1 + r) / (1 - r)) / (4 * Math.PI)) * n };
+}
+function far(a, b) { // מרחק אווירי בק״מ
+  var k = Math.PI / 180, h = Math.pow(Math.sin((b.lat - a.lat) * k / 2), 2) + Math.cos(a.lat * k) * Math.cos(b.lat * k) * Math.pow(Math.sin((b.lng - a.lng) * k / 2), 2);
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+var fleet = null;
+function Fleet(id) {
+  var me = this, el = this.el = document.createElement('div'), z = 12, mid = { x: 0.5, y: 0.5 }, free = false, tiles = {}, pts = [], chosen = '', sig = '';
+  this.id = id;
+  el.innerHTML = '<div class="map" role="group" aria-label="מפת המתנדבים"><div class="lay"></div><div class="pins"></div><div class="zoom"><button aria-label="הגדלה">+</button><button aria-label="הקטנה">&minus;</button></div>' +
+    '<button class="back" hidden>הצגת כולם</button><a class="osm" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></div>';
+  var box = el.firstChild, lay = el.querySelector('.lay'), pins = el.querySelector('.pins'), back = el.querySelector('.back');
+  function fit() {
+    // עוד אין אף נקודה: מציגים את אזור המרכז
+    if (!pts.length) { mid = world(31.95, 34.88, 0); mid = { x: mid.x, y: mid.y }; z = 10; return; }
+    var a = pts.map(function (p) { return world(p.lat, p.lng, 0); }), xs = a.map(function (p) { return p.x; }), ys = a.map(function (p) { return p.y; });
+    var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
+    mid = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+    z = pts.length > 1 ? 16 : 14;
+    while (z > 7 && ((x1 - x0) * Math.pow(2, z) > box.clientWidth - 90 || (y1 - y0) * Math.pow(2, z) > box.clientHeight - 110)) z--;
+  }
+  function draw() {
+    var w = box.clientWidth, h = box.clientHeight, n = Math.pow(2, z), use = {}, taken = [];
+    if (!w) return;
+    var left = mid.x * n - w / 2, top = mid.y * n - h / 2;
+    for (var x = Math.floor(left / 256); x * 256 < left + w; x++) for (var y = Math.floor(top / 256); y * 256 < top + h; y++) {
+      if (y < 0 || y >= n || x < 0 || x >= n) continue;
+      var k = z + '/' + x + '/' + y, t = tiles[k];
+      if (!t) { t = tiles[k] = new Image(); t.alt = ''; t.draggable = false; t.src = 'https://tile.openstreetmap.org/' + k + '.png'; lay.appendChild(t); }
+      t.style.transform = 'translate(' + Math.round(x * 256 - left) + 'px,' + Math.round(y * 256 - top) + 'px)';
+      use[k] = 1;
+    }
+    Object.keys(tiles).forEach(function (k) { if (!use[k]) { tiles[k].remove(); delete tiles[k]; } });
+    pts.forEach(function (p) {
+      var q = world(p.lat, p.lng, z), px = q.x - left, py = q.y - top;
+      // רכבים באותה נקודה נפרסים זה ליד זה, כדי שאפשר יהיה ללחוץ על כל אחד
+      if (!p.event) { while (taken.some(function (t) { return Math.abs(t.x - px) < 40 && Math.abs(t.y - py) < 30; })) px += 42; taken.push({ x: px, y: py }); }
+      p.el.style.transform = 'translate(' + Math.round(px) + 'px,' + Math.round(py) + 'px)';
+    });
+    back.hidden = !free;
+  }
+  function pinsHtml() {
+    pins.classList.remove('mv'); // סמלים חדשים נכנסים ישר למקום, בלי להחליק מהפינה
+    pins.innerHTML = '';
+    pts.forEach(function (p) {
+      var d = p.el = document.createElement('div');
+      d.className = 'pin ' + (p.event ? 'ev' : 'k-' + p.kind + (p.old ? ' old' : '')) + (!p.event && chosen === p.token ? ' on' : '');
+      d.innerHTML = p.event ? '<b title="מקום האירוע">📍</b>' : '<button aria-label="' + esc(p.name) + '">' + CAR + '</button>' + (chosen === p.token ? '<span>' + tag(p) + '</span>' : '');
+      if (!p.event) d.firstChild.onclick = function () { chosen = chosen === p.token ? '' : p.token; sig = ''; pinsHtml(); draw(); };
+      pins.appendChild(d);
+    });
+  }
+  function tag(p) { return '<b>' + esc(p.name) + '</b><br>' + p.km; }
+  function outside() {
+    var n = Math.pow(2, z), w = box.clientWidth / 2 - 20, h = box.clientHeight / 2 - 24;
+    return pts.some(function (p) { var q = world(p.lat, p.lng, z); return Math.abs(q.x - mid.x * n) > w || Math.abs(q.y - mid.y * n) > h; });
+  }
+  this.set = function (list) {
+    var ids = list.map(function (p) { return p.token; }).join(), s = list.map(function (p) { return p.token + p.kind + p.old; }).join() + chosen;
+    if (s === sig) {
+      // אותם רכבים, רק זזו: מחליקים למקום החדש
+      list.forEach(function (p, i) { p.el = pts[i].el; var t = p.el.querySelector('span'); if (t && t.innerHTML !== tag(p)) t.innerHTML = tag(p); });
+      pts = list; pins.classList.add('mv'); clearTimeout(this.mv); this.mv = setTimeout(function () { pins.classList.remove('mv'); }, 1100);
+      if (!free && outside()) fit();
+      draw(); return;
+    }
+    var same = ids === this.ids; this.ids = ids; pts = list; sig = s;
+    if (!free && (!same || outside())) fit();
+    pinsHtml(); draw();
+  };
+  function zoom(d) { pins.classList.remove('mv'); z = Math.max(7, Math.min(18, z + d)); free = true; draw(); }
+  var b = el.querySelectorAll('.zoom button');
+  b[0].onclick = function () { zoom(1); }; b[1].onclick = function () { zoom(-1); };
+  back.onclick = function () { free = false; fit(); draw(); };
+  var drag = null;
+  box.onpointerdown = function (e) { if (e.target.closest('button,a')) return; pins.classList.remove('mv'); drag = { x: e.clientX, y: e.clientY }; box.setPointerCapture(e.pointerId); };
+  box.onpointermove = function (e) { if (!drag) return; var n = Math.pow(2, z); mid.x -= (e.clientX - drag.x) / n; mid.y -= (e.clientY - drag.y) / n; drag = { x: e.clientX, y: e.clientY }; free = true; draw(); };
+  box.onpointerup = box.onpointercancel = function () { drag = null; };
+}
+function fleetPeople() { return people.filter(function (p) { return p.availability === 'זמין' && !p.finished && (p.approval === 'ממתין' || p.approval === 'מאושר'); }); }
+// הדשבורד נבנה מחדש בכל עדכון. המפה עצמה נשמרת וחוזרת למקומה
+var livePts = {}, liveFor = '', liveGot = 0, liveAsk = 0;
+setInterval(function () {
+  if (active !== 'adm' || view !== 'dash' || !current || document.hidden) return;
+  var id = current.id, now = Date.now();
+  if (now - liveAsk < (liveFor === id ? 4500 : 1500)) return;
+  liveAsk = now;
+  google.script.run.withSuccessHandler(function (x) { if (current && current.id === id) { livePts = x || {}; liveFor = id; liveGot = Date.now(); mountFleet(); } }).withFailureHandler(function () {}).livePos(load('adm'), id);
+}, 1000);
+function whereIs(p) {
+  var l = liveFor === current.id && livePts[p.token], ago = l ? l[3] + (Date.now() - liveGot) / 1000 : 0;
+  if (l) return { lat: l[0], lng: l[1], old: ago > 150, when: ago < 75 ? 'עכשיו' : 'לפני ' + Math.round(ago / 60) + ' דק׳' };
+  return p.spot ? { lat: p.spot.lat, lng: p.spot.lng, old: true, when: 'מיקום משעה ' + p.spot.time } : null;
+}
+function mountFleet() {
+  var slot = document.getElementById('fleet');
+  if (!slot || !current) return;
+  var at = current.spot, all = fleetPeople(), now = 0, list = [];
+  all.forEach(function (p) {
+    var w = whereIs(p), d = w && at ? far(at, w) : 0;
+    if (!w) return;
+    if (!w.old) now++;
+    list.push({ token: p.token, name: p.name, lat: w.lat, lng: w.lng, old: w.old, kind: status(p)[0], km: (at ? (d < 1 ? Math.round(d * 1000 / 50) * 50 + ' מ׳' : d.toFixed(1) + ' ק״מ') + ' מהאירוע<br>' : '') + esc(w.when) });
+  });
+  var text = !all.length ? 'הרכבים יופיעו כשמתנדבים ידווחו זמינות וישתפו מיקום.' : !list.length ? 'המתנדבים שדיווחו עוד לא שיתפו מיקום.' :
+    'בזמן אמת: ' + now + '. לחיצה על רכב מציגה את השם.' + (list.length > now ? ' רכב דהוי: המיקום האחרון הידוע, האפליקציה אצלו לא פתוחה.' : '') + (all.length > list.length ? ' בלי מיקום: ' + (all.length - list.length) + '.' : '');
+  document.getElementById('fleettxt').textContent = text;
+  if (at) list.unshift({ event: true, token: '', lat: at.lat, lng: at.lng });
+  if (!fleet || fleet.id !== current.id) fleet = new Fleet(current.id);
+  if (fleet.el.parentNode !== slot) slot.appendChild(fleet.el);
+  fleet.set(list);
+}
+function fleetSlot() { return '<div id="fleet"></div><p class="muted" id="fleettxt" style="margin:5px 0 10px"></p>'; }
+function dashboard(s) {
+  var m = s.mission, order = ['wait', 'ok', 'way', 'here', 'done', 'no'], n = {};
+  people.forEach(function (p) { var k = p.personal ? 'rep' : status(p)[0]; n[k] = (n[k] || 0) + 1; });
+  function stat(c, num, name, k) { return '<button class="stat c-' + c + '" data-pick="' + k + '" data-name="' + name + '" onclick="choose(\'' + k + '\')"><b>' + (num || 0) + '</b><span>' + name + '</span></button>'; }
+  function mini(k, name) { return '<button class="mini" data-pick="' + k + '" data-name="' + name + '" onclick="choose(\'' + k + '\')">' + name + ': ' + (n[k] || 0) + '</button>'; }
+  var h = '<div class="dash"><div style="margin-bottom:8px"><input id="q" type="search" aria-label="חיפוש מתנדב" placeholder="חיפוש מתנדב: שם, תעודה או עיר" oninput="search()"></div><div class="stats">' +
+    stat('all', s.silent.length, 'הוזנקו', 'all') + stat('wait', (n.wait || 0) + (n.ok || 0), 'ממתינים', 'wait') + stat('way', n.way, 'בדרך', 'way') + stat('here', n.here, 'בזירה', 'here') + stat('done', n.done, 'סיימו', 'done') +
+    stat('here', n.rep, 'מילאו דו״ח', 'rep') + '</div>' +
+    mini('ok', 'אושרו וטרם יצאו') + mini('no', 'לא זמינים, נדחו או בוטלו') +
+    '<p class="status" id="which" aria-live="polite"></p>' + (s.canDecide ? '<p class="muted">לחיצה על משבצת בכרטיס רושמת את השעה עכשיו. לחיצה על שעה קיימת מוחקת אותה.</p>' : '');
+  if (!people.length) h += '<div class="card">עוד אין דיווחים.</div>';
+  people.map(function (p, i) { return i; }).sort(function (a, b) {
+    return order.indexOf(status(people[a])[0]) - order.indexOf(status(people[b])[0]) || a - b;
+  }).forEach(function (i) {
+    var p = people[i], x = status(p), lead = p.approval === 'מאושר' && (' ' + m.leader + ' ').indexOf(' ' + p.token + ' ') >= 0, off = p.approval === 'בוטל';
+    var ok = p.approval === 'מאושר', zam = p.availability === 'זמין';
+    h += '<div class="card" data-st="' + (p.personal ? 'rep' : x[0] + (x[0] === 'ok' ? ' wait' : '')) + '" data-find="' + esc([p.name, p.pass, p.city].join(' ')) + '"><div class="vtop"><div>' + nameLink(p) + (lead ? ' <span class="pill p-wait">★ ראש צוות</span>' : '') +
+      '<div class="muted">תעודה ' + esc(p.pass) + (p.city ? ' · ' + esc(p.city) : '') + '</div></div><span class="pill p-' + x[0] + '">' + x[1] + '</span></div>' +
+      '<div class="muted">מפקד האירוע: ' + esc(String(m.commander || '').split(',')[0]) + (p.approver ? '<br>' + esc(p.approver) + (ok ? ' אישר' : off ? ' ביטל' : ' דחה') : '') + '</div>' + (p.other ? '<div class="other">פעיל גם באירוע אחר: ' + esc(p.other) + '</div>' : '') +
+      '<div class="contact"><a class="tel" href="tel:' + esc(p.phone) + '">' + esc(p.phone) + '</a><a class="wa" href="https://wa.me/' + intl(p.phone) +
+      (off ? '?text=' + encodeURIComponent('שלום, אין צורך להגיע לאירוע. תודה רבה על הזמינות!') : '') + '">' + (off ? 'עדכון בוואטסאפ' : 'שלח וואטסאפ') + '</a><a class="wa call" href="tel:' + esc(p.phone) + '">חיוג</a></div>';
+    if (s.canDecide && zam && !ok) h += '<button class="green" onclick="dec(' + i + ',true)">' + (off ? 'אישור מחדש' : 'אישור') + '</button>';
+    if (s.canDecide && zam && p.approval === 'ממתין') h += '<button class="red" onclick="dec(' + i + ',false)">דחייה</button>';
+    if (s.canDecide && ok && !p.finished) h += '<div class="row"><button class="gold" onclick="lead(' + i + ',' + !lead + ')">' + (lead ? '★ הסרה מראש צוות' : '☆ סמן כראש צוות בזירה') + '</button>' +
+      (p.arrived ? '' : '<button class="stop" onclick="cancelV(' + i + ')">בטל (אין צורך)</button>') + '</div>';
+    if (p.by) h += '<div class="muted">סטטוס עודכן על ידי ' + esc(p.by) + '</div>';
+    var live = !s.canDecide ? false : ok || (zam && p.approval === 'ממתין');
+    h += steps([p.reported, p.departed, p.arrived, p.finished], zam ? 'זמין' : 'לא זמין', 'tap(' + i, [!s.canDecide || zam && p.approval !== 'ממתין' && !(ok && !p.departed && !p.arrived && !p.finished), !live, !live, !live]) +
+      '</div>';
+  });
+  h += '<p class="status">מיקום המתנדבים</p>' + fleetSlot();
+  s.silent.slice().sort(function (a, b) { return a.pass - b.pass; }).forEach(function (p) {
+    h += '<div class="card" hidden data-st="all none" data-find="' + esc([p.name, p.pass, p.city].join(' ')) + '"><div class="vtop"><div>' + nameLink(p) +
+      '<div class="muted">תעודה ' + esc(p.pass) + (p.city ? ' · ' + esc(p.city) : '') + '</div></div><span class="pill">לא הגיב</span></div>' + (p.other ? '<div class="other">פעיל באירוע אחר: ' + esc(p.other) + '</div>' : '') +
+      '<div class="contact"><a class="tel" href="tel:' + esc(p.phone) + '">' + esc(p.phone) + '</a><a class="wa" href="https://wa.me/' + intl(p.phone) + '">שלח וואטסאפ</a><a class="wa call" href="tel:' + esc(p.phone) + '">חיוג</a></div>' +
+      steps(['', '', '', ''], 'זמין', 'tapFor(' + p.row, s.canDecide ? [] : [1, 1, 1, 1]) + '</div>';
+  });
+  return h + '</div>';
+}
+var editing = false;
+function editAddr(on) { editing = on; admRender(state); }
+function saveAddr() {
+  if (!val('ecy')) { error('חסרה עיר.'); return; }
+  call('updateAddress', [load('adm'), join(val('ecy'), val('est'))], function (s) { editing = false; admRender(s); });
+}
+var mine = ''; // המתנדב שאני בעצמי עדכנתי, כדי שלא יצלצל לי עליו
+var KEYS = ['available', 'departed', 'arrived', 'finished'], KNAMES = ['זמין', 'יצא', 'הגיע', 'סיים'];
+// לחיצה על משבצת שעה: ריקה נרשמת עכשיו, מלאה נמחקת אחרי אישור
+function tap(i, k) {
+  var p = people[i], full = [p.availability === 'זמין', p.departed, p.arrived, p.finished][k];
+  if (k === 3 && !full && !p.arrived && !p.departed) { error('קודם לוחצים על יצא או על הגיע, ואז על סיים.'); return; }
+  var q = k === 3 && !full && !p.arrived ? p.name + ' לא דיווח הגעה. לסמן סיום בלי הגעה? הוא יוכל לכתוב דו״ח אישי, ולא ייספר בדו״ח הסיום.' :
+    full ? (k ? 'למחוק ל' + p.name + ' את השעה של "' + KNAMES[k] + '"' + (k < 3 ? ' ואת השלבים שאחריה?' : '?') : 'לסמן ש' + p.name + ' לא זמין?') : '';
+  if (q) ask(q, function () { tapNow(p, k, full); }); else tapNow(p, k, full);
+}
+function tapNow(p, k, full) {
+  fast(p, 'setStatus', [p.token, KEYS[k], !full], function (x, s) {
+    x.by = s.me.split(',')[0];
+    if (!k) {
+      x.availability = full ? 'לא זמין' : 'זמין'; x.reported = clock(); x.departed = x.arrived = x.finished = x.personal = '';
+      x.approval = !full && s.canDecide ? 'מאושר' : 'ממתין'; x.approver = !full && s.canDecide ? myName(s) : '';
+      return;
+    }
+    if (full) KEYS.slice(k).forEach(function (n) { x[n] = ''; }); else x[KEYS[k]] = clock();
+    if (x.approval !== 'מאושר') { x.approval = 'מאושר'; x.approver = myName(s); }
+  });
+}
+function tapFor(row, k) {
+  var p = state.silent.filter(function (x) { return x.row === row; })[0];
+  if (!p) return;
+  if (k === 3) { error('קודם לוחצים על יצא או על הגיע, ואז על סיים.'); return; }
+  ask('לדווח על ' + p.name + ': ' + KNAMES[k] + '?', function () {
+    quick('reportFor', [load('adm'), row, p.pass, KEYS[k]], function (s) {
+      if (k && !s.canDecide) return;
+      s.silent = s.silent.filter(function (x) { return x.row !== row; });
+      s.reports.push({ tmp: true, token: 'tmp' + row, name: p.name, pass: p.pass, phone: p.phone, city: p.city, other: p.other, availability: 'זמין', reported: clock(), approval: s.canDecide ? 'מאושר' : 'ממתין',
+        approver: s.canDecide ? myName(s) : '', departed: k === 1 ? clock() : '', arrived: k === 2 ? clock() : '', finished: '', personal: '', by: s.me.split(',')[0] });
+    }, state, admRender, 'pass' + p.pass);
+  });
+}
+function steps(times, first, act, off) {
+  return '<div class="steps">' + ['free', 'way', 'here', 'done'].map(function (c, k) {
+    return '<button class="step' + (times[k] ? ' s-' + c : '') + '"' + (off[k] ? ' data-off' : ' onclick="' + act + ',' + k + ')"') + '>' + (k ? KNAMES[k] : first) + '<b>' + (times[k] ? hour(times[k]) : '&ndash;') + '</b></button>';
+  }).join('') + '</div>';
+}
+function cancelV(i) {
+  var p = people[i];
+  ask('לבטל את ' + p.name + '? יוצג לו שאין צורך להגיע.', function () { fast(p, 'cancelVolunteer', [p.token], function (x, s) { x.approval = 'בוטל'; x.approver = myName(s); }); });
+}
+// שינוי מיידי במסך של המתנדב token, ושמירה ברקע
+function fast(p, fn, args, change) {
+  if (p.tmp) { error('הרישום הקודם של ' + p.name + ' עוד נשמר. נסה שוב בעוד רגע.'); return; }
+  quick(fn, [load('adm')].concat(args), function (s) {
+    var x = s.reports.filter(function (r) { return r.token === p.token; })[0];
+    if (x && s.mission) change(x, s);
+  }, state, admRender, p.token);
+}
+function myName(s) { return s.me.replace(', ', ' '); }
+function lead(i, on) {
+  var p = people[i];
+  fast(p, 'setLeader', [p.token, on], function (x, s) {
+    var l = String(s.mission.leader || '').split(' ').filter(function (t) { return t && t !== x.token; });
+    if (on) l.push(x.token);
+    s.mission.leader = l.join(' ');
+    s.mission.leaderName = s.reports.filter(function (r) { return r.approval === 'מאושר' && l.indexOf(r.token) >= 0; }).map(function (r) { return r.name; }).join(', ');
+  });
+}
+function dec(i, ok) {
+  var p = people[i];
+  fast(p, 'decide', [p.token, ok], function (x, s) { x.approval = ok ? 'מאושר' : 'לא אושר'; x.approver = myName(s); });
+}
+
+var people = [], current = null;
+/* ניהול מפקדים, למנהל הכללי בלבד */
+// דף ההגדרות, מגלגל השיניים. הניהול מופיע רק אצל המנהל הכללי, ושאר המפקדים רואים את הקוד והצלצול שלהם
+var setTab = '';
+function openSet() { var open = view === 'staff' || view === 'mycode'; setTab = ''; if (!open) error(''); setView(open ? 'manage' : 'staff'); window.scrollTo(0, 0); }
+function openPart(t) { setTab = t; error(''); setView(t === 'mycode' ? 'mycode' : 'staff'); window.scrollTo(0, 0); }
+function settings(s) {
+  var top = switcher('adm', s.owner ? '<button aria-pressed="false" onclick="openArch()">ארכיון</button>' : '', true);
+  var back = '<button class="light" style="margin:0 0 14px" onclick="openPart(\'\')">חזרה להגדרות</button>';
+  if (setTab === 'ring') return top + back + ringCard();
+  if (s.owner && setTab === 'staff') return top + back + staffView(s);
+  if (s.owner && setTab === 'ext') return top + back + externalsView(s);
+  if (s.owner && setTab === 'link') return top + back + linkCard(s);
+  function b(t, name) { return '<button class="light" onclick="openPart(\'' + t + '\')">' + name + '</button>'; }
+  return top + '<div class="card menu"><h1>הגדרות</h1>' + b('mycode', 'הקוד האישי שלי') + (s.owner ? b('staff', 'מפקדים וקודים') + b('ext', 'גורמי חוץ') : '') + b('ring', 'צלצול') + '</div>' +
+    '<button class="light" onclick="openSet()">חזרה למסך המפקד</button>';
+}
+function staffView(s) {
+  var h = '<div class="card"><h1>מפקדים וקודים</h1><p class="muted">לכל מפקד קוד אישי. שולחים לו אותו בפרטי בלבד.</p>';
+  s.staff.forEach(function (c, i) {
+    var text = 'שלום ' + c.name + ', זו הכניסה שלך כמפקד למערכת ההקפצה:\n' + APP_URL + '?c=1\n' + (c.chose ? 'הקוד שלך' : 'קוד לכניסה הראשונה') + ': ' + c.code + (c.chose ? '' : '\nאחרי הכניסה תתבקש לבחור קוד קל משלך.') + '\nנא לא להעביר את הקוד לאחרים.';
+    h += '<div class="person"><b>' + esc(c.name) + '</b><br><span class="muted">' + esc(c.role) + '</span>' +
+      (c.code ? '<br>קוד: <b dir="ltr">' + esc(c.code) + '</b> <span class="muted">' + (c.chose === 'המנהל קבע' ? '(אתה קבעת)' : c.chose ? '(הוא בחר)' : '(התחלתי, עוד לא בחר)') + '</span><a class="btn green" href="https://wa.me/?text=' + encodeURIComponent(text) + '">שליחת הקוד בוואטסאפ</a>' : '<br>עוד אין קוד') +
+      '<div class="row"><button class="light" onclick="staff(' + i + ',\'code\')">' + (c.code ? 'קוד התחלתי חדש' : 'יצירת קוד') + '</button>' +
+      '<button class="stop" onclick="staff(' + i + ',\'remove\')">הסרה</button></div>' +
+      '<label for="sc' + c.index + '">קביעת קוד ל' + esc(c.name) + '</label><div class="row"><input id="sc' + c.index + '" autocapitalize="off" autocomplete="off" maxlength="20" placeholder="לפחות 6 ספרות או אותיות"><button class="green" style="flex:0 0 30%;margin:0" onclick="giveCode(' + i + ')">שמירה</button></div></div>';
+  });
+  return h + (s.staff.length ? '' : '<p>עוד אין מפקדים נוספים.</p>') + '</div><div class="card"><h1>הוספת מפקד</h1>' +
+    '<label for="cn">שם מלא</label><input id="cn"><label for="cr">תפקיד</label><input id="cr">' +
+    '<button class="green" onclick="addStaff()">הוספה ויצירת קוד</button></div>';
+}
+function linkCard(s) {
+  return '<div class="card"><h1>קישור קצר</h1><p class="muted">הקישור הזה יופיע בהודעות ההקפצה. אם משאירים ריק, יופיע הקישור הרגיל.</p>' +
+    '<label for="lk">קישור</label><input id="lk" dir="ltr" inputmode="url" autocapitalize="off" placeholder="https://tinyurl.com/achi-merkaz" value="' + esc(s.link) + '">' +
+    '<button onclick="saveLink()">שמירת הקישור</button>' +
+    (s.link ? '<p class="status">בשימוש עכשיו: <span dir="ltr">' + esc(s.link) + '</span></p><a class="btn light" href="' + esc(s.link) + '">בדיקת הקישור</a>' : '') + '</div>';
+}
+// גורמי חוץ, למנהל הכללי בלבד
+function externalsView(s) {
+  return '<div class="card"><h1>גורמי חוץ</h1><p class="muted">צפייה בלבד: פרטי האירוע ומי מהמתנדבים בדרך או בזירה. בלי טלפונים, הודעות, תמונות או ניהול.</p>' +
+    (s.externals.length ? '' : '<p>עוד אין גורמי חוץ.</p>') + s.externals.map(function (x, i) {
+      var text = 'שלום ' + x.name + ', נפתחה לך גישת צפייה באירועי יחידת אח״י מחוז מרכז:\n' + APP_URL + '\nלוחצים על כניסת גורם חוץ, ומזינים את הטלפון שלך ואת הקוד: ' + x.pin + '\nהגישה אישית. נא לא להעביר את הקוד לאחרים.';
+      return '<div class="person"><b>' + esc(x.name) + '</b><br><span class="muted">' + esc(x.role) + ' · ' + esc(x.phone) + '</span><br>קוד: <b dir="ltr">' + esc(x.pin) + '</b>' +
+        '<a class="btn green" href="https://wa.me/' + intl(x.phone) + '?text=' + encodeURIComponent(text) + '">שליחת הקוד בוואטסאפ</a>' +
+        '<div class="row"><button class="light" onclick="ext(' + i + ',\'code\')">החלפת קוד</button><button class="stop" onclick="ext(' + i + ',\'remove\')">הסרה</button></div></div>';
+    }).join('') + '</div><div class="card"><h1>הוספת גורם חוץ</h1>' +
+    '<label for="xn">שם מלא</label><input id="xn" placeholder="לדוגמה: ישראל ישראלי"><label for="xt">טלפון</label><input id="xt" type="tel">' +
+    '<label for="xr">תיאור תפקיד</label><input id="xr" placeholder="לדוגמה: בוחן מרחב שפלה"><button class="green" onclick="addExt()">הוספה ויצירת קוד</button></div>';
+}
+function addExt() {
+  call('addExternal', [load('adm'), val('xn'), val('xr'), val('xt')], function (s) {
+    ['xn', 'xt', 'xr'].forEach(function (id) { document.getElementById(id).value = ''; }); admRender(s);
+  });
+}
+function ext(i, what) {
+  var x = state.externals[i];
+  ask(what === 'remove' ? 'להסיר את ' + x.name + '? הגישה שלו תיפסק מיד.' : 'להחליף ל' + x.name + ' קוד? הוא יצטרך להיכנס מחדש.', function () { adm('changeExternal', [x.index, x.name, what]); });
+}
+function saveLink() { call('setShortLink', [load('adm'), val('lk')], function (s) { document.getElementById('lk').value = s.link; admRender(s); }); }
+function addStaff() {
+  call('addCommander', [load('adm'), val('cn'), val('cr')], function (s) {
+    document.getElementById('cn').value = ''; document.getElementById('cr').value = ''; admRender(s);
+  });
+}
+function giveCode(i) {
+  var c = state.staff[i], id = 'sc' + c.index;
+  if (!val(id)) { error('צריך לכתוב קוד ל' + c.name + '.'); return; }
+  var code = val(id);
+  ask('לקבוע ל' + c.name + ' את הקוד ' + code + '? הקוד הקודם יפסיק לעבוד, והוא יתנתק ויצטרך להיכנס שוב.', function () {
+    call('setCommanderCode', [load('adm'), c.index, c.name, code], function (s) { document.getElementById(id).value = ''; admRender(s); });
+  });
+}
+function staff(i, what) {
+  var c = state.staff[i];
+  function go() { adm('changeCommander', [c.index, c.name, what]); }
+  if (what !== 'remove' && !c.code) go();
+  else ask(what === 'remove' ? 'להסיר את ' + c.name + '? הקוד שלו יפסיק לעבוד.' : 'להחליף ל' + c.name + ' קוד? הקוד הישן יפסיק לעבוד, והוא יתבקש לבחור קוד חדש.', go);
+}
+
+/* צלצול במסך המפקד */
+var RINGS = { dingdong: 'דינג דונג', ting: 'טינג טינג', crystal: 'קריסטל', breeze: 'פעמוני רוח', bowl: 'קערה רכה' };
+// כל תו: זמן התחלה, גובה, עוצמה, מהירות דעיכה
+var NOTES = {
+  soft: [[0, 587, 0.7, 26], [0.085, 880, 0.6, 22]], // עדכון באירוע קיים: שתי טיפות קצרות ושקטות
+  ting: [[0, 1568, 1, 4.5], [0.38, 1568, 0.8, 3.5]],
+  dingdong: [[0, 1319, 1, 3.5], [0.5, 1047, 0.9, 2.6]],
+  crystal: [[0, 1047, 0.7, 4], [0.17, 1319, 0.8, 3.6], [0.34, 1568, 0.9, 2.6]],
+  breeze: [[0, 1760, 0.6, 4], [0.22, 1319, 0.7, 3.6], [0.55, 1568, 0.6, 3.6], [0.8, 1175, 0.7, 3], [1.2, 1760, 0.45, 3]],
+  bowl: [[0, 587, 1, 1.5], [0.01, 590, 0.5, 1.4]]
+};
+function ringWav(kind) {
+  var R = 22050, D = 3, L = R * D, out = new DataView(new ArrayBuffer(44 + L * 2)), T = 2 * Math.PI, x = new Float32Array(L), top = 0, i;
+  function str(o, t) { for (var n = 0; n < t.length; n++) out.setUint8(o + n, t.charCodeAt(n)); }
+  str(0, 'RIFF'); out.setUint32(4, 36 + L * 2, true); str(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+  out.setUint32(24, R, true); out.setUint32(28, R * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, L * 2, true);
+  (NOTES[kind] || []).forEach(function (n) {
+    for (var k = Math.round(n[0] * R); k < L; k++) {
+      var u = k / R - n[0];
+      // צליל יסוד, ומעליו צלילים גבוהים שדועכים מהר ונותנים אופי של פעמון
+      x[k] += n[2] * Math.min(1, u / 0.006) * (Math.exp(-u * n[3]) * Math.sin(T * n[1] * u) +
+        0.22 * Math.exp(-u * n[3] * 2) * Math.sin(T * n[1] * 2 * u) + 0.1 * Math.exp(-u * n[3] * 4) * Math.sin(T * n[1] * 2.76 * u));
+    }
+  });
+  for (i = 0; i < L; i++) top = Math.max(top, Math.abs(x[i]));
+  for (i = 0; i < L; i++) out.setInt16(44 + i * 2, top ? x[i] / top * (kind === 'soft' ? 6500 : 19000) * Math.min(1, (L - i) / (R * 0.3)) : 0, true);
+  return new Uint8Array(out.buffer);
+}
+var player = null, ringUrl = {}, unlocked = false, news = [], ctx = null, source = null, turn = 0, rangAt = 0;
+// למתנדבים תמיד דינג דונג. רק המפקדים בוחרים צלצול
+function ringKind() { if (active === 'vol') return 'dingdong'; var k = load('ring'); return k === 'off' ? '' : RINGS[k] ? k : 'dingdong'; }
+function dataUrl(kind) {
+  if (!ringUrl[kind]) {
+    var b = ringWav(kind), t = '';
+    for (var i = 0; i < b.length; i += 8192) t += String.fromCharCode.apply(null, b.subarray(i, i + 8192));
+    ringUrl[kind] = 'data:audio/wav;base64,' + btoa(t);
+  }
+  return ringUrl[kind];
+}
+function ringMsg(t) { var e = document.getElementById('ringmsg'); if (e) e.textContent = t; }
+// חייב לרוץ בתוך לחיצה: פותח את ערוץ השמע השני, למקרה שנגן השמע הרגיל חסום
+function openCtx() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (C && !ctx) ctx = new C();
+    if (ctx && ctx.state !== 'running') ctx.resume().then(function () { unlocked = true; drawNews(); }, function () {});
+  } catch (e) {}
+}
+function stopRing() {
+  turn++;
+  if (player) player.pause();
+  if (source) { try { source.stop(); } catch (e) {} source = null; }
+}
+function playCtx(kind, why) {
+  if (kind === 'none') return;
+  if (!ctx) { unlocked = false; drawNews(); ringMsg('הצליל נחסם בדפדפן (' + why + ')'); return; }
+  var my = turn;
+  Promise.resolve(ctx.state === 'running' ? 0 : ctx.resume()).then(function () {
+    if (my !== turn) return;
+    var b = ringWav(kind), v = new DataView(b.buffer), n = (b.length - 44) / 2, buf = ctx.createBuffer(1, n, 22050), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = v.getInt16(44 + i * 2, true) / 32768;
+    source = ctx.createBufferSource(); source.buffer = buf; source.connect(ctx.destination); source.start();
+    unlocked = true; drawNews(); ringMsg('מצלצל עכשיו (ערוץ 2)');
+  }).catch(function (e) { ringMsg('הצליל נחסם בדפדפן (' + why + ', ' + e.name + ')'); });
+  if (ctx.state !== 'running') { unlocked = false; drawNews(); }
+}
+// מנסה קודם נגן רגיל, ואם לא התחיל להשמיע תוך שנייה עובר לערוץ השני
+function play(kind) {
+  if (kind !== 'soft' && kind !== 'none') rangAt = Date.now();
+  stopRing();
+  var my = turn, done = false;
+  function other(why) { if (done || my !== turn) return; done = true; player.pause(); playCtx(kind, why); }
+  if (!player) { player = new Audio(); player.setAttribute('playsinline', ''); }
+  player.src = dataUrl(kind);
+  player.onplaying = function () {
+    if (done || my !== turn) return;
+    done = true; unlocked = true; drawNews();
+    if (kind !== 'none') ringMsg('מצלצל עכשיו (ערוץ 1)');
+  };
+  try {
+    var p = player.play();
+    if (p) p.catch(function (e) { if (e.name !== 'AbortError') other(e.name); });
+  } catch (e) { other(e.name); }
+  setTimeout(function () { other('timeout'); }, 1000);
+}
+// הדפדפן מרשה להשמיע צליל רק אחרי נגיעה אחת בדף
+document.addEventListener('click', function () {
+  if (!ringKind() || (active !== 'vol' && !load('adm'))) return;
+  openCtx();
+  if (!unlocked) play('none');
+}, true);
+function setRing(k) { save('ring', k || 'off'); if (k) play(k); else stopRing(); drawNews(); }
+function ringCard() {
+  var k = ringKind();
+  return '<div class="ring"><div><label for="rk">צלצול</label><select id="rk" data-live onchange="setRing(this.value)">' +
+    Object.keys(RINGS).map(function (x) { return '<option value="' + x + '"' + (x === k ? ' selected' : '') + '>' + RINGS[x] + '</option>'; }).join('') +
+    '<option value=""' + (k ? '' : ' selected') + '>בלי צלצול</option></select>' +
+    '<button class="light" onclick="if (ringKind()) play(ringKind())">השמעה</button></div>' +
+    '<p>נשמע רק כשהדף פתוח והמסך דולק. <span id="ringmsg" aria-live="polite"></span></p></div>';
+}
+// מה המתנדב כבר ראה, לכל אירוע. נשמר במכשיר, כך ששינוי שקרה כשהדף היה סגור יקפוץ בכניסה הבאה
+var STEPS = ['departed', 'arrived', 'finished'];
+function sign(e) { return [e.availability, e.approval, +!!e.departed, +!!e.arrived, +!!e.finished, +!!e.leader, +!!e.stopped, e.talk || 0, e.updates || 0]; }
+function remember(events) {
+  var o = {}; events.forEach(function (e) { o[e.id] = sign(e); });
+  o = JSON.stringify(o); if (o !== load('seen')) save('seen', o);
+}
+// חלון קופץ וצלצול: אירוע חדש, שינוי סטטוס שמפקד עשה, עצירת הזנקה, הודעה, עדכון לכולם וסגירת אירוע
+var lastEvents = null;
+function watchVol(events) {
+  if (still) { drawNews(); return; }
+  var before = {}, fresh = [], old = lastEvents;
+  try { before = JSON.parse(load('seen') || '{}'); } catch (x) {}
+  if (!quiet) events.forEach(function (e) {
+    var b = before[e.id], n = sign(e), t = [], by = e.by || 'המפקד', ap = e.approver || 'המפקד', where = e.title + ', ' + e.address;
+    if (!b) { if (old && !e.availability) fresh.push({ ev: e.id, head: 'נפתח אירוע חדש', text: where }); return; }
+    if (b.join() === n.join()) return;
+    var yes = b[1] !== n[1] && n[1] === 'מאושר';
+    if (b[1] !== n[1] && n[1] === 'בוטל') t.push(ap + ' ביטל את היציאה שלך. אין צורך להגיע, תודה רבה!');
+    else if (b[1] !== n[1] && n[1] === 'לא אושר') t.push(ap + ' לא אישר את היציאה שלך. תודה על הזמינות!');
+    else if (b[0] !== n[0] && n[0] !== 'זמין') t.push(by + ' סימן שאתה לא זמין');
+    else {
+      if (yes) t.push(b[0] === 'זמין' ? ap + ' אישר את בקשתך' : ap + ' סימן אותך זמין ואישר את היציאה');
+      else if (b[0] !== n[0]) t.push(by + ' סימן אותך זמין. ממתין לאישור');
+      ['שיצאת לאירוע', 'שהגעת לזירה', 'שסיימת את האירוע'].forEach(function (w, k) { if (!b[2 + k] && n[2 + k]) t.push(by + ' סימן ' + w); });
+      if (yes && !n[2] && !n[3]) t.push('אפשר לצאת לאירוע');
+      ['היציאה', 'ההגעה', 'הסיום'].forEach(function (w, k) { if (b[2 + k] && !n[2 + k]) t.push(by + ' מחק את שעת ' + w + ' שלך'); });
+      if (!b[5] && n[5]) t.push('מונית לראש צוות');
+      if (b[5] && !n[5]) t.push('אתה כבר לא ראש צוות');
+    }
+    var pre = events.length > 1 ? where + ': ' : '';
+    if (t.length) fresh.push({ ev: e.id, head: 'עדכון סטטוס', text: pre + t.join('. ') });
+    if (!b[6] && n[6] && n[1] !== 'מאושר') fresh.push({ ev: e.id, head: 'אין צורך במתנדבים נוספים', text: pre + 'תודה רבה על ההיענות!' });
+    if (n[7] > (b[7] || 0)) fresh.push({ ev: e.id, head: 'הודעה מהמפקד', text: pre + e.said, ack: { ev: e.id, kind: 'm', i: (e.talks || 0) - 1 } });
+    if (n[8] > (b[8] || 0)) fresh.push({ ev: e.id, head: 'עדכון לכל הצוות', text: pre + e.update, ack: { ev: e.id, kind: 'u', i: (e.updates || 0) - 1 } });
+  });
+  if (old && !quiet) old.forEach(function (e) {
+    if (events.some(function (x) { return x.id === e.id; })) return;
+    news = news.filter(function (x) { return x.ev !== e.id; });
+    if (!e.finished) fresh.push({ head: 'האירוע נסגר', text: e.title + ', ' + e.address + '. ' + (e.arrived ? 'תודה רבה!' : 'אין צורך להגיע, תודה רבה!') });
+  });
+  lastEvents = events.map(function (e) { return { id: e.id, title: e.title, address: e.address, arrived: e.arrived, finished: e.finished }; });
+  remember(events);
+  if (fresh.length) {
+    news = news.concat(fresh).slice(-4);
+    if (ringKind()) play(ringKind());
+    try { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch (e) {}
+  }
+  drawNews();
+}
+/* עיגול אדום עם מספר, כמו בוואטסאפ: מה קרה באירועים של המפקד מאז שהסתכל. נשמר במכשיר */
+var feeds = [], seenF = null, knownF = null, opening = 0;
+function sf() { if (!seenF) { try { seenF = JSON.parse(load('seenF') || '{}'); } catch (e) { seenF = {}; } } return seenF; }
+function fkey(f) { return f.token + f.what + f.time; }
+function countNew(e) {
+  var c = { st: 0, ms: 0, ph: 0 }, seenE = e && sf()[e.id] || {};
+  if (e && e.can) e.feed.forEach(function (f) {
+    if (f.what === 'a') c.st++; // ממתין לאישור נספר עד שמטפלים בו
+    else if (f.what === 'm') c.ms += f.done ? 0 : 1;
+    else if (!seenE[fkey(f)]) c[f.what === 'p' ? 'ph' : 'st']++;
+  });
+  return c;
+}
+function eventNew(e) { var c = countNew(feeds.filter(function (x) { return x.id === e.id; })[0]); return c.st + c.ms + c.ph; }
+function allNew() { return feeds.reduce(function (n, e) { return n + eventNew(e); }, 0); }
+function sawNew(id, kinds) {
+  var e = feeds.filter(function (x) { return x.id === id; })[0], all = sf(), changed = false;
+  if (!e) return;
+  var o = all[id] = all[id] || {};
+  e.feed.forEach(function (f) { if (kinds.indexOf(f.what) >= 0 && !o[fkey(f)]) { o[fkey(f)] = 1; changed = true; } });
+  if (changed) save('seenF', JSON.stringify(all));
+}
+// אירוע חדש: חלון וצלצול מלא. שינוי באירוע קיים: רק עיגול אדום וצליל עדין
+function takeFeed(events) {
+  var now = {}, soft = false, born = [], all = sf(), ids = {};
+  feeds = events;
+  events.forEach(function (e) {
+    ids[e.id] = 1; now['e' + e.id] = 1;
+    if (knownF && !knownF['e' + e.id]) born.push(e);
+    e.feed.forEach(function (f) {
+      var k = e.id + fkey(f);
+      now[k] = 1;
+      if (mine && (mine === f.token || mine === 'pass' + f.pass)) { (all[e.id] = all[e.id] || {})[fkey(f)] = 1; return; }
+      if (knownF && !knownF[k] && knownF['e' + e.id] && e.can) soft = true;
+    });
+  });
+  Object.keys(all).forEach(function (id) { if (!ids[id]) delete all[id]; });
+  var t = JSON.stringify(all); if (t !== load('seenF')) save('seenF', t);
+  knownF = Object.assign(knownF || {}, now);
+  if (born.length && Date.now() - opening < 30000) { born.shift(); opening = 0; } // אירוע שהמפקד עצמו פתח עכשיו
+  if (active === 'adm' && !events.length) news = [];
+  if (born.length && active === 'adm') {
+    news = born.map(function (e) { return { ev: e.id, what: 'n', head: 'אירוע חדש', text: e.title + ', ' + e.address }; }).concat(news).slice(0, 4);
+    if (ringKind()) { play(ringKind()); try { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch (e) {} }
+  } else if (soft && load('ring') !== 'off' && Date.now() - rangAt > 3000) play('soft');
+}
+function watch(s) { if (!still) takeFeed(s.events); drawNews(); }
+function drawNews() {
+  var box = document.getElementById('news'), adm = active === 'adm';
+  var mute = !unlocked && (adm ? ringKind() : active === 'vol');
+  box.hidden = !active || !(news.length || mute);
+  var pop = active === 'vol' && news.length > 0;
+  box.className = pop ? 'pop' : 'toast'; shade();
+  box.innerHTML = news.map(function (t) { return (t.head ? '<h1>' + esc(t.head) + '</h1>' : '') + '<p>' + esc(t.text) + '</p>'; }).join('') +
+    (news.length ? '<div class="row">' + (adm ? '<button onclick="toDash()">' + 'לאירוע' + '</button>' : '') + '<button class="light" onclick="clearNews()">ראיתי</button></div>' : '') +
+    (mute ? '<button class="light">' + (adm ? 'לחיצה כאן מפעילה את הצלצול' : 'לחיצה כאן מפעילה צלצול לאירועים ולעדכונים') + '</button>' : '');
+}
+// "ראיתי" על הודעה או על עדכון הוא גם אישור קריאה
+function ackNews(a, n) {
+  if (a.i < 0 || !load('vol')) return;
+  if (!n && vstate && vstate.report && vstate.mission && vstate.mission.id === a.ev) {
+    var f = a.kind === 'u' ? 'ru' : 'rm', l = vstate.report[f] = (vstate.report[f] || []).slice();
+    while (l.length < a.i) l.push('-');
+    if (!isRead(l, a.i)) l[a.i] = hour(clock());
+    setTimeout(function () { if (active === 'vol' && !busy && document.querySelector('.duo')) volRender(vstate); }, 0);
+  }
+  google.script.run.withSuccessHandler(function () {}).withFailureHandler(function () { if (n < 3) setTimeout(function () { ackNews(a, n + 1); }, 1500 * (n + 1)); }).markSeen(load('vol'), a.ev, a.kind, [a.i]);
+}
+function clearNews() { if (active === 'vol') news.forEach(function (x) { if (x.ack) ackNews(x.ack, 0); }); news = []; stopRing(); drawNews(); }
+function toDash() {
+  var x = news[0] || {}, to = x.ev;
+  clearNews(); view = 'manage';
+  if (to) goEv(to); else if (state) admRender(state);
+}
+
+/* תמונות אצל המפקד: כל תמונה נטענת רק בלחיצה */
+var seen = {};
+function photosCard(s) {
+  if (!s.photos.length) return '';
+  return '<div class="card"><p class="status">תמונות מהשטח (' + s.photos.length + ')</p>' + s.photos.map(function (x) {
+    return '<div class="person"><b>' + esc(x.name) + '</b> · תעודה ' + esc(x.pass) + (x.caption ? '<div class="text">' + esc(x.caption) + '</div>' : '') + '<div class="muted">' + esc(x.time) + '</div>' +
+      (seen[x.index] ? '<img class="photo" alt="תמונה מהשטח" src="' + seen[x.index] + '">' : '') +
+      '<div class="row"><button class="light" onclick="' + (seen[x.index] ? 'hidePhoto(' : 'openPhoto(') + x.index + ')">' + (seen[x.index] ? 'הסתרה' : 'הצגת התמונה') + '</button>' +
+      (s.canDrop ? '<button class="stop" onclick="dropPhoto(' + x.index + ')">מחיקה</button>' : '') + '</div></div>';
+  }).join('') + '</div>';
+}
+function openPhoto(i) { call('getPhoto', [load('adm'), i], function (d) { seen[i] = d; admRender(state); }); }
+function hidePhoto(i) { delete seen[i]; admRender(state); }
+function dropPhoto(i) { ask('למחוק את התמונה?', function () { delete seen[i]; adm('deletePhoto', [i]); }); }
+
+/* התכתבות של מפקד עם מתנדב, מתוך הניהול או מהכרטיס בדשבורד */
+var replyTo = '';
+function openReply(t) { replyTo = t; admRender(state); }
+function sendReply(t) {
+  call('writeTo', [load('adm'), t, val('rp_' + t)], function (s) { document.getElementById('rp_' + t).value = ''; admRender(s); });
+}
+function threadOf(s, t) { return s.messages.filter(function (x) { return x.token === t; }).reverse(); }
+var chatTab = '';
+function setChat(t) { chatTab = chatTab === t ? '' : t; replyTo = ''; infoOf = -1; admRender(state); }
+// עדכונים של מפקדים אחרים שהמפקד הזה עוד לא פתח, לפי המכשיר
+function groupSeen(id, n) {
+  var o = {}; try { o = JSON.parse(load('updA') || '{}'); } catch (e) {}
+  if (n !== undefined && o[id] !== n) { var k = Object.keys(o); if (k.length > 20) delete o[k[0]]; o[id] = n; save('updA', JSON.stringify(o)); }
+  return o[id] || 0;
+}
+function newPersonal(s) { return !s.canDecide ? 0 : s.messages.filter(function (x) { return x.text && !x.done; }).length; }
+function newGroup(s) { return (s.mission.updates || []).slice(groupSeen(s.mission.id)).filter(function (u) { return u.by !== s.me.split(',')[0]; }).length; }
+// פתיחת שיחה מסמנת את ההודעות שבה כנקראו, כמו בוואטסאפ
+var readTry = '';
+function autoRead(s, t) {
+  var key = t + threadOf(s, t).length;
+  if (readTry === key || document.hidden) return;
+  setTimeout(function () {
+    if (readTry === key || busy || active !== 'adm' || view !== 'dash' || replyTo !== t || document.hidden || state.mission !== current) return;
+    readTry = key;
+    quick('readFrom', [load('adm'), t], function (x) { x.messages.forEach(function (m) { if (m.token === t) m.done = true; }); }, state, admRender);
+  }, 600);
+}
+function chats(s) {
+  var m = s.mission, ups = m.updates || [], one = newPersonal(s);
+  if (chatTab === 'all') groupSeen(m.id, ups.length);
+  var all = newGroup(s);
+  var h = '<div class="duo"><button aria-pressed="' + (chatTab === 'one') + '" onclick="setChat(\'one\')">צ׳אט אישי' + (one ? '<i>' + one + '</i>' : '') + '</button><button aria-pressed="' + (chatTab === 'all') + '" onclick="setChat(\'all\')">צ׳אט כללי' + (all ? '<i>' + all + '</i>' : '') + '</button></div>';
+  if (chatTab === 'all') {
+    var n = people.filter(function (p) { return p.approval === 'מאושר' && (p.departed || p.arrived) && !p.finished; }).length;
+    return h + '<div class="wa-box"><div class="hd"><b>צ׳אט כללי</b><span class="muted">עכשיו בשטח: ' + n + '</span></div>' + updatesChat(ups, 'adm', 'ch_grp', 'עדכון שנשלח כאן קופץ לכל מי שיצא לאירוע') +
+      (!s.canDecide ? '' : sender('bc', 'עדכון לכל המתנדבים שיצאו לאירוע', 'sendAll()', 'עדכון לכל מי שיצא')) + (ups.length ? '<p class="muted tip">לחיצה ארוכה על הודעה מציגה מי קרא.</p>' : '') + '</div>';
+  }
+  if (chatTab !== 'one') return h;
+  var p = replyTo && people.filter(function (x) { return x.token === replyTo; })[0];
+  if (p) {
+    if (s.canDecide && unreadOf(s, p.token)) autoRead(s, p.token);
+    return h + '<div class="wa-box"><div class="hd"><b>' + esc(p.name) + '</b><span class="muted">תעודה ' + esc(p.pass) + '</span></div>' + chat(threadOf(s, p.token), 'adm', p.rm || [], 'ch_' + p.token) + (s.canDecide ? sender('rp_' + p.token, 'הודעה למתנדב', 'sendReply(\'' + p.token + '\')') : '') +
+      '<div class="row"><button class="light" onclick="openReply(\'\')">חזור</button><a class="btn light" href="tel:' + esc(p.phone) + '">חייג</a></div></div>';
+  }
+  // לפי שמות: קודם מי שמחכה לקריאה, ואז מי שכבר התכתבו איתו
+  var names = people.filter(function (x) { return !x.tmp; }).map(function (x) { var l = threadOf(s, x.token), y = l[l.length - 1]; return { p: x, n: l.filter(function (z) { return !z.done; }).length, at: y ? y.index : 0, last: y ? (y.replies ? lines(y.replies).pop() : y.text) : '' }; })
+    .sort(function (a, b) { return !!b.n - !!a.n || b.at - a.at || a.p.name.localeCompare(b.p.name); });
+  return h + '<div class="card names"><p class="muted" style="margin:0">' + (names.length ? 'לחיצה על שם פותחת את השיחה.' : 'עוד אין מתנדבים שדיווחו באירוע.') + '</p>' + names.map(function (x) {
+    return '<button onclick="openReply(\'' + x.p.token + '\')">' + esc(x.p.name) + '<span>' + esc(x.last) + '</span>' + (x.n && s.canDecide ? '<i>' + x.n + '</i>' : '') + '</button>';
+  }).join('') + '</div>';
+}
+function sendAll() { call('broadcast', [load('adm'), val('bc')], function (s) { document.getElementById('bc').value = ''; admRender(s); }); }
+
+/* בחירת קוד אישי: חובה אחרי הכניסה הראשונה, ואחר כך דרך "הקוד שלי" */
+var codeLater = false;
+function codeView(s) {
+  var first = s.askCode;
+  return '<div class="card"><h1>' + (first ? 'שלום ' + esc(s.me.split(',')[0]) + ', בחר קוד אישי' : 'הקוד שלי') + '</h1>' +
+    (first ? '<p>מהכניסה הבאה תיכנס עם הקוד שתבחר עכשיו. הקוד שקיבלת יפסיק לעבוד.</p>' : s.myCode ? '<p>הקוד עכשיו: <b dir="ltr">' + esc(s.myCode) + '</b></p>' : '<p>עוד לא בחרת קוד קל. הקוד הראשי שלך ממשיך לעבוד גם אחרי הבחירה.</p>') +
+    '<label for="mc1">קוד חדש, לפחות 6 ספרות או אותיות</label><input id="mc1" autocapitalize="off" autocomplete="off" maxlength="20">' +
+    '<label for="mc2">אותו קוד שוב</label><input id="mc2" autocapitalize="off" autocomplete="off" maxlength="20">' +
+    '<p class="muted">אל תבחר קוד שמשמש אותך במקום אחר, כמו בנק או טלפון.</p>' +
+    '<button class="green" onclick="saveCode()">שמירת הקוד</button></div>' +
+    (!first ? '<button class="light" onclick="openPart(\'\')">חזרה להגדרות</button>' : s.events.length ? '<button class="light" onclick="codeLater = true; admRender(state)">יש אירוע פתוח, אבחר אחר כך</button>' : '');
+}
+function saveCode() {
+  var a = val('mc1'), b = val('mc2');
+  if (a !== b) { error('שני הקודים לא זהים.'); return; }
+  call('setMyCode', [load('adm'), a], function (key) { save('adm', key); state.askCode = false; view = 'manage'; admStart(); });
+}
+
+// ניהול, דשבורד, ולמנהל הכללי גם ארכיון
+function nav(s, waiting) {
+  var c = countNew(feeds.filter(function (e) { return s.mission && e.id === s.mission.id; })[0]);
+  function b(v, name) { return '<button aria-pressed="' + (view === v) + '" onclick="setView(\'' + v + '\')">' + name + '</button>'; }
+  if (!s.mission) { if (view === 'arch') return '<div class="duo">' + b('manage', 'הקפצה חדשה') + '</div>'; view = 'manage'; return ''; }
+  var total = s.canDecide ? c.st + newPersonal(s) + newGroup(s) : 0; // ממתינים לאישור, שינויי סטטוס והודעות שעוד לא ראה
+  return '<div class="duo">' + b('manage', 'ניהול אירוע' + (c.ph ? '<i>' + c.ph + '</i>' : '')) + b('dash', 'דשבורד מפקדים' + (total ? '<i>' + total + '</i>' : '')) + '</div>';
+}
+
+/* ארכיון האירועים שנסגרו, לצפייה בלבד */
+var arch = null, archOne = null;
+function archLoad(fn, args, done) {
+  google.script.run.withSuccessHandler(function (x) { done(x); if (view === 'arch') admRender(state); })
+    .withFailureHandler(function (e) { fail(e); sticky = true; })[fn].apply(null, [load('adm')].concat(args));
+}
+function openArch() {
+  if (view === 'arch') { error(''); setView('manage'); window.scrollTo(0, 0); return; } // לחיצה שנייה יוצאת מהארכיון
+  view = 'arch'; archOne = null; error(''); admRender(state); window.scrollTo(0, 0);
+  archLoad('archiveList', [], function (x) { arch = x; });
+}
+function openOne(id) {
+  archOne = { id: id }; error(''); admRender(state); window.scrollTo(0, 0);
+  archLoad('archiveEvent', [id], function (x) { if (archOne && archOne.id === id) archOne = x; });
+}
+function closeOne() { archOne = null; admRender(state); window.scrollTo(0, 0); }
+function archFind() {
+  var q = document.getElementById('aq');
+  if (!q) return;
+  var t = q.value.trim(), n = 0;
+  app.querySelectorAll('[data-arch]').forEach(function (e) { e.hidden = !!t && e.getAttribute('data-arch').indexOf(t) < 0; if (!e.hidden) n++; });
+  document.getElementById('an').textContent = 'אירועים: ' + n;
+}
+function archView() {
+  if (archOne) return archEvent(archOne);
+  if (!arch) return '<div class="card"><h1>ארכיון</h1><p>טוען...</p></div>';
+  if (!arch.length) return '<div class="card none"><h1>הארכיון ריק</h1><p>כל אירוע שייסגר יעבור לכאן לבד.</p></div>';
+  return '<div class="card"><h1>ארכיון אירועים</h1><input id="aq" type="search" aria-label="חיפוש בארכיון" placeholder="חיפוש: תאריך, עיר, סוג, מפקד" oninput="archFind()"><p class="status" id="an"></p></div>' +
+    arch.map(function (e) {
+      return '<div class="card" data-arch="' + esc([e.opened, e.title, e.region, e.address, e.commander, who(e)].join(' ')) + '"><b style="font-size:19px">' + esc(e.title) + (who(e) ? ', ' + esc(who(e)) : '') + '</b>' +
+        '<div>מרחב ' + esc(e.region) + ', ' + esc(e.address) + '</div><div class="muted">' + esc(e.opened) + ' · הגיעו ' + e.came + ' · דו״חות אישיים ' + e.personal + '</div>' +
+        '<button class="light" onclick="openOne(\'' + esc(e.id) + '\')">פתיחת האירוע</button></div>';
+    }).join('');
+}
+function archEvent(e) {
+  var back = '<button class="light" style="margin:0 0 14px" onclick="closeOne()">חזרה לארכיון</button>';
+  if (!e.people) return back + '<div class="card"><p>טוען...</p></div>';
+  function line(name, v) { return v ? '<p>' + name + ': <b>' + esc(v) + '</b></p>' : ''; }
+  var h = back + '<div class="card"><h1>' + esc(e.title) + (who(e) ? ', ' + esc(who(e)) : '') + '</h1><p>מרחב ' + esc(e.region) + ', ' + esc(e.address) + '</p>' +
+    line('נפתח', e.opened) + line('נסגר', e.closed) + line('סוג ההקפצה', e.kind) + line('מפקד האירוע', e.commander) + line('ראש צוות', e.leaders) + line('דרושים', e.need) + line('הערות', e.notes) + '</div>' +
+    '<div class="card"><p class="status">דו״ח סיום</p><textarea id="rpt_' + esc(e.id) + '" rows="12" aria-label="דו״ח סיום">' + esc(e.text) + '</textarea>' +
+    '<a class="btn green" href="https://wa.me/" onclick="waReport(this,\'' + esc(e.id) + '\')">שליחה בוואטסאפ</a></div>' +
+    '<div class="card"><p class="status">מתנדבים שדיווחו: ' + e.people.length + '</p>' + e.people.map(function (p) {
+      var x = status(p), t = [['זמין', p.availability === 'זמין' && p.reported], ['יצא', p.departed], ['הגיע', p.arrived], ['סיים', p.finished]].filter(function (y) { return y[1]; }).map(function (y) { return y[0] + ' ' + hour(y[1]); }).join(' · ');
+      return '<div class="person"><b>' + esc(p.name) + '</b> · תעודה ' + esc(p.pass) + ' <span class="pill p-' + x[0] + '">' + x[1] + '</span>' + (t ? '<div class="muted">' + t + '</div>' : '') + (p.approver ? '<div class="muted">החלטה: ' + esc(p.approver) + '</div>' : '') +
+        (p.personal ? '<details><summary>דו״ח אישי, לחץ לקריאה</summary><div class="text">' + esc(p.personal) + '</div></details>' : '') + '</div>';
+    }).join('') + '</div>' + allReports(e, e.personal, e.arrived);
+  if (e.messages.length) h += '<div class="card"><p class="status">הודעות מהשטח: ' + e.messages.length + '</p>' + e.messages.map(function (x) {
+    return '<div class="person"><b>' + esc(x.name) + '</b> · תעודה ' + esc(x.pass) + chat([{ text: x.text, time: x.time, done: true, replies: x.replies }], 'adm', null) + '</div>';
+  }).join('') + '</div>';
+  if (e.updates.length) h += '<div class="card"><p class="status">עדכונים לכל הצוות: ' + e.updates.length + '</p>' + updatesChat(e.updates, 'arch') + '</div>';
+  if (e.photos.length) h += '<div class="card"><p class="status">תמונות: ' + e.photos.length + '</p>' + e.photos.map(function (x) {
+    return '<div class="person"><b>' + esc(x.name) + '</b>' + (x.caption ? '<div class="text">' + esc(x.caption) + '</div>' : '') + '<div class="muted">' + esc(x.time) + '</div>' + (seen[x.index] ? '<img class="photo" alt="תמונה מהשטח" src="' + seen[x.index] + '">' : '') +
+      '<button class="light" onclick="' + (seen[x.index] ? 'hidePhoto(' : 'openPhoto(') + x.index + ')">' + (seen[x.index] ? 'הסתרה' : 'הצגת התמונה') + '</button></div>';
+  }).join('') + '</div>';
+  return h;
+}
+
+function admRender(s) {
+  shownOf.adm = s;
+  if (s !== state) { state = s; watch(s); }
+  if (s.mission || ev === 'new') cache[s.mission ? s.mission.id : 'new'] = s;
+  if (s.mission) ev = s.mission.id; else if (ev !== 'new' && ev.indexOf('closed:') !== 0) ev = '';
+  current = s.mission; people = s.reports;
+  var foot = (s.version === VERSION ? '' : '<div class="card alert"><b>הקבצים לא מאותה גרסה.</b><br>הקובץ Index: v' + VERSION + '. הקובץ קוד.gs: ' + (s.version ? 'v' + esc(s.version) : 'גרסה ישנה') + '.</div>') + '<p class="muted">מחובר: ' + esc(s.me) + (s.owner ? ' · <b>מנהל כללי</b>' : '') + '</p>';
+  if (view === 'mycode' || (s.askCode && !codeLater)) { show(codeView(s)); return; }
+  if (view === 'staff') {
+    show(settings(s)); return;
+  }
+  if (view === 'arch') {
+    if (s.owner) { show(evTabs(s) + nav(s, 0) + archView() + foot); return; }
+    view = 'manage';
+  }
+  if (current) showLast = false;
+  if (!current && showLast && s.last) {
+    show(evTabs(s) + '<div class="card"><h1>דו״ח סיום האירוע</h1>' +
+    '<label for="rpt_' + esc(s.last.id) + '">אפשר לתקן לפני השליחה</label><textarea id="rpt_' + esc(s.last.id) + '" rows="14">' + esc(s.last.text) + '</textarea>' +
+    '<a class="btn green" href="https://wa.me/" onclick="waReport(this,\'' + esc(s.last.id) + '\')">שליחה לקבוצת המפקדים</a>' +
+    '<p class="muted">בוואטסאפ בוחרים את הקבוצה ולוחצים שליחה.</p>' +
+    '</div>' + allReports(s.last, s.last.personal, s.last.arrived) + photosCard(s) +
+      '<button onclick="goEv(\'new\')">מעבר להקפצה חדשה</button>');
+    return;
+  }
+  if (!current) {
+    show(evTabs(s) + nav(s, 0) + form(s) + '<p class="muted">מתנדבים ברשימה: ' + s.total + '</p>' + foot);
+    return;
+  }
+  var m = current;
+  // מה שמוצג עכשיו על המסך נחשב שנראה
+  if (!document.hidden && !still) sawNew(m.id, view === 'dash' ? 'drfu' : 'p');
+  var waiting = people.filter(function (p) { return status(p)[0] === 'wait'; }).length;
+  var approved = people.filter(function (p) { return p.approval === 'מאושר'; }).length;
+  var text = callText(m);
+  var tabs = evTabs(s) + nav(s, waiting);
+  // אירוע של מפקד אחר: רואים הכול, ולא משנים כלום
+  if (!s.canDecide) { editing = false; tabs += '<div class="other" style="margin:0 0 12px;font-size:15px"><b>צפייה בלבד.</b> האירוע בניהול ' + esc(String(m.commander || '').split(',')[0]) + '.</div>'; }
+  if (view === 'dash') { show(tabs + chats(s) + dashboard(s) + foot); return; }
+  var ad = place(m.address);
+  var h = tabs + '<div class="card">' + topline(m, m.stopped ? '<span class="pill p-no">אין צורך בנוספים</span>' : '') + facts(m) + wazeCheck(m) + crew(m.commander, m.leaderName, 'לא מונה. מסמנים בדשבורד.') +
+    (m.kind === 'לידיעה' && s.canDecide ? '<label for="im">כמה מתנדבים דרושים ליציאה מיידית</label><select id="im">' + numbers(m.need) + '</select><button class="red" onclick="immediate()">מעבר ליציאה מיידית</button><p class="muted">אחרי המעבר שולחים שוב את ההקפצה בוואטסאפ.</p>' : '') +
+    '<p>מאושרים: <b>' + approved + (m.need ? ' מתוך ' + esc(m.need) : '') + '</b></p>' +
+    (!s.canDecide ? '' : '<div class="sq"><a class="btn sky" href="https://wa.me/?text=' + encodeURIComponent(ambulanceText(m)) + '">שכפול ליוסי אמבולנס</a>' +
+    (m.stopped ? '<a class="btn green" href="https://wa.me/?text=' + encodeURIComponent(stopText(m)) + '">הודעת "אין צורך בנוספים"</a>' : '<a class="btn green" href="https://wa.me/?text=' + encodeURIComponent(text) + '">הזנקת מתנדבים</a>') + '</div>') +
+    (m.stopped ? '<div class="other" style="margin-top:12px;font-size:15px"><b>ההזנקה נעצרה בשעה ' + hour(m.stopped) + '</b><br>מתנדבים חדשים לא יכולים לדווח זמין.</div>' : '') +
+    (!s.canDecide ? '' : m.stopped ? '<button class="light" onclick="adm(\'stopCall\', [false])">חידוש ההזנקה</button>' : '<button class="red" onclick="stopM()">עצירת הזנקה</button>') +
+    (editing ? '<label for="ecy">עיר</label><input id="ecy" value="' + esc(ad[0]) + '"><label for="est">רחוב ומספר בית</label><input id="est" value="' + esc(ad[1]) + '"><div class="row"><button class="green" onclick="saveAddr()">שמירת הכתובת</button><button class="light" onclick="editAddr(false)">ביטול</button></div>' : '') +
+    (!s.canDecide ? '' : '<div class="row"><button class="light" onclick="editAddr(true)">שינוי כתובת</button>' +
+    '<button class="dark" onclick="closeM()">סיום והפקת דו״ח</button></div>') + '</div>';
+  h += photosCard(s);
+  show(h + foot);
+}
+
+/* התראות לטלפון */
+(function () {
+  var box = document.getElementById('notif'), line = document.getElementById('nstat'), can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), inApp = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  var key = '', keyBusy = false, busyNow = false, last = '', note = '', said = '', okAt = 0;
+  if (can) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if (can) navigator.serviceWorker.addEventListener('message', function (e) {
+    if (e.data && e.data.open !== undefined) goTo(e.data.open, e.data.role, e.data.part);
+  });
+  // לחיצה על התראה מובילה לאירוע ולמסך הנכונים: מתנדב לפרטי האירוע, מפקד לדשבורד
+  function goTo(id, role, part) {
+    if (busy || queue.length) { setTimeout(function () { goTo(id, role, part); }, 300); return; }
+    if (part === 'e' && load('mode') === 'adm') role = 'adm'; // אירוע חדש: נשארים במסך שבו המשתמש עובד
+    if (role === 'adm' && load('adm') && load('mode') !== 'ext') {
+      view = 'dash'; chatTab = part === 'm' ? 'one' : ''; replyTo = '';
+      if (id) { ev = id; if (active !== 'adm') delete warm.adm; } // עותק שמור יכול להיות של אירוע אחר
+      if (active === 'adm' && id) goEv(id); else goAdm();
+    } else if (load('vol') && load('mode') !== 'ext') {
+      volTab = part === 'u' ? 'all' : 'mine';
+      if (id) { volEv = id; if (active !== 'vol') delete warm.vol; }
+      if (active === 'vol' && id) goVolEv(id); else goVol();
+    } else if (tickNow && active) tickNow();
+    window.scrollTo(0, 0);
+  }
+  window.openFrom = goTo;
+  function roles() { return load('mode') === 'ext' ? [] : ['vol', 'adm'].filter(function (k) { return load(k); }); }
+  function rpc(fn, args) { return new Promise(function (ok, no) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(no); r[fn].apply(r, args); }); }
+  function getKey() {
+    if (key || keyBusy) return;
+    keyBusy = true;
+    rpc('pushKey', []).then(function (k) { key = k; }, function () {}).then(function () { setTimeout(function () { keyBusy = false; }, key ? 0 : 15000); });
+  }
+  function raw(b) { return Uint8Array.from(atob(b.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice(0, (4 - b.length % 4) % 4)), function (c) { return c.charCodeAt(0); }); }
+  function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function subscribe() {
+    return navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (s) {
+        var mineKey = s && s.options && s.options.applicationServerKey;
+        if (s && (!mineKey || b64(mineKey) === key)) return s;
+        return (s ? s.unsubscribe() : Promise.resolve()).then(function () { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw(key) }); });
+      });
+    });
+  }
+  // רושם את המכשיר אצל כל תפקיד שמחובר בו. חוזר על זה פעם בשבוע, או כשמשהו השתנה
+  function sync() {
+    if (busyNow || !key || (synced() && Date.now() - okAt < 600000)) return Promise.resolve();
+    busyNow = true;
+    return subscribe().then(function (s) {
+      var j = s.toJSON(); save('dev', j.endpoint.replace(/\W/g, '').slice(-24));
+      var sub = { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth };
+      return Promise.all(roles().map(function (k) {
+        var sig = Math.floor(Date.now() / 604800000) + '|' + j.endpoint + '|' + load(k);
+        if (load('push_' + k) === sig) return;
+        return rpc('pushOn', [k, load(k), sub]).then(function () { save('push_' + k, sig); });
+      }));
+    }).then(function () { busyNow = false; note = ''; okAt = Date.now(); }, function (e) { note = 'ההתראות לא נרשמו. מנסה שוב. ' + String(e && e.message || e); setTimeout(function () { busyNow = false; }, 20000); });
+  }
+  function synced() { return roles().every(function (k) { return load('push_' + k).split('|').pop() === load(k); }); }
+  window.notifOn = function () {
+    Notification.requestPermission().then(function (p) { if (p === 'granted') sync().then(draw); else draw(); });
+  };
+  window.notifTest = function () {
+    var k = active === 'adm' ? 'adm' : roles()[0];
+    line.textContent = 'שולח התראת ניסיון...';
+    rpc('pushTest', [k, load(k)]).then(function (t) { said = /20[01]/.test(t) ? 'נשלחה התראת ניסיון.' : 'שליחת ההתראה נכשלה. קוד: ' + t; }, function (e) { said = String(e && e.message || e); })
+      .then(function () { last = ''; draw(); setTimeout(function () { said = ''; }, 15000); });
+  };
+  function draw() {
+    var on = roles().length > 0, p = can ? Notification.permission : '', big = '', small = '';
+    if (on && can && !(ios && !inApp)) {
+      if (p === 'default') { getKey(); big = '<p><b>לקבל התראה כשנפתח אירוע</b></p><p>גם כשהדף סגור והטלפון נעול. ' + (load('adm') ? 'למפקדים מופיע שם המתנדב והדיווח שלו, בלי כתובת.' : 'ההתראה לא מציגה כתובת או פרטים.') + '</p>' + (key ? '<button onclick="notifOn()">הפעלת התראות</button>' : '<p class="muted">טוען...</p>'); }
+      else if (p === 'denied') small = 'ההתראות חסומות. צריך לאשר אותן בהגדרות הטלפון, תחת ' + (ios ? '"הקפצה"' : 'הדפדפן או "הקפצה"') + '.';
+      else { getKey(); sync(); small = said || note || (synced() ? 'ההתראות פעילות. <a href="#" target="_self" onclick="notifTest();return false">בדיקה</a>' : 'רושם את המכשיר להתראות...'); }
+    }
+    if (big + '|' + small === last) return;
+    last = big + '|' + small;
+    box.innerHTML = big; box.hidden = !big; 
+    if (small.indexOf('<a') >= 0) line.innerHTML = small; else line.textContent = small;
+    line.hidden = !small;
+  }
+  setInterval(draw, 1500);
+})();
+['vol', 'adm', 'ext'].forEach(revive);
+if (Q.get('r') && LINK_EV) openFrom(LINK_EV, Q.get('r'), Q.get('p'));
+if (active) {} else if (LINK_EV === 'cmd') goAdm(); else if (load('mode') === 'ext' && load('ext')) extStart(); else if (load('adm') && (load('mode') !== 'vol' || !load('vol'))) admStart(); else if (load('vol')) volStart(); else loginScreen();
+</script>
+</body>
+</html>
