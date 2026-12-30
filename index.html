@@ -105,7 +105,7 @@
   @keyframes slide { to { transform: translateX(-483.79px); } }
   @media (prefers-reduced-motion: reduce) { #banner div { animation: none; } }
   .me { background: #17456e; color: #fff; border-radius: 12px; padding: 8px 14px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: Heebo, Arial, sans-serif; }
-  .me b { font-size: 18px; font-weight: 700; line-height: 1.3; } .me span { flex: none; padding: 1px 11px; border-radius: 99px; background: #fff; color: #17456e; font-size: 14px; font-weight: 700; }
+  .me span { max-width: 58%; } .me b { font-size: 18px; font-weight: 700; line-height: 1.3; } .me span { flex: none; padding: 1px 11px; border-radius: 99px; background: #fff; color: #17456e; font-size: 14px; font-weight: 700; }
   .none { text-align: center; padding: 26px 16px; } .none h1 { font-size: 27px; } .none p { font-size: 18px; margin: 0; }
   .facts { margin: 0; display: grid; grid-template-columns: auto 1fr; border: 1px solid #e1e8ef; border-radius: 12px; overflow: hidden; font-family: Heebo, Arial, sans-serif; }
   .facts dt, .facts dd { margin: 0; padding: 6px 12px; border-top: 1px solid #e9eef3; }
@@ -252,7 +252,7 @@ Object.defineProperty(google.script, 'run', { get: function () {
   });
   window.addEventListener('appinstalled', function () { box.hidden = true; });
 })();
-var VERSION = '2.7';
+var VERSION = '2.8';
 document.getElementById('ver').textContent = 'v' + VERSION;
 document.getElementById('ver').onclick = function () { if (active !== 'adm' && load('mode') !== 'ext') goAdm(); }; // במסך של גורם חוץ הלחיצה לא עושה כלום. // כניסת מפקד גם ממכשיר שכבר מחובר כמתנדב
 var Q = new URLSearchParams(location.search), LINK_EV = /^[0-9a-f]{8}$/.test(Q.get('e') || '') ? Q.get('e') : Q.get('c') === '1' ? 'cmd' : '';
@@ -694,8 +694,10 @@ function goAdm() { boardOn = false; if (wait(goAdm)) return; leave(); seq++; new
 function goVol() { boardOn = false; if (wait(goVol)) return; leave(); seq++; news = []; save('mode', 'vol'); load('vol') ? volStart() : loginScreen(); }
 // מעבר בין המסכים, למעלה. במסך המתנדב הוא מופיע רק למפקד
 var GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.700 1.700 0 0 0 .34 1.870l.06.06a2 2 0 1 1-2.830 2.830l-.06-.06a1.700 1.700 0 0 0-2.880 1.200V21a2 2 0 1 1-4 0v-.09a1.700 1.700 0 0 0-2.910-1.150l-.06.06a2 2 0 1 1-2.830-2.830l.06-.06A1.700 1.700 0 0 0 3.090 14H3a2 2 0 1 1 0-4h.09a1.700 1.700 0 0 0 1.150-2.910l-.06-.06a2 2 0 1 1 2.830-2.830l.06.06A1.700 1.700 0 0 0 10 3.090V3a2 2 0 1 1 4 0v.09a1.700 1.700 0 0 0 2.910 1.150l.06-.06a2 2 0 1 1 2.830 2.830l-.06.06A1.700 1.700 0 0 0 20.910 10H21a2 2 0 1 1 0 4h-.09a1.700 1.700 0 0 0-1.510 1z"/></svg>';
+// אותה חלונית באותו מקום במסך מתנדב ובמסך מפקד
+function meCard(name, info) { return '<div class="me"><b>' + esc(name) + '</b>' + (info ? '<span>' + esc(info) + '</span>' : '') + '</div>'; }
 function switcher(on, extra, gear) {
-  return '<div class="topbar">' + (on ? '<div class="switch"><button aria-pressed="' + (on === 'vol') + '"' + (on === 'vol' ? '' : ' onclick="goVol()"') + '>מסך מתנדב</button><button aria-pressed="' + (on === 'adm') + '"' + (on === 'adm' ? '' : ' onclick="goAdm()"') + '>מסך מפקד' + (on === 'vol' && load('adm') && allNew() ? '<i>' + allNew() + '</i>' : '') + '</button></div>' : '') + (extra || '') + (gear ? '<button class="gear" aria-label="הגדרות" title="הגדרות" aria-pressed="' + (view === 'staff' || view === 'mycode') + '" onclick="openSet()">' + GEAR + (state && state.asks && state.asks.length ? '<i>' + state.asks.length + '</i>' : '') + '</button>' : '') + '</div>';
+  return (on === 'adm' && state && state.card ? meCard(state.card[0], state.card[1]) : '') + '<div class="topbar">' + (on ? '<div class="switch"><button aria-pressed="' + (on === 'vol') + '"' + (on === 'vol' ? '' : ' onclick="goVol()"') + '>מסך מתנדב</button><button aria-pressed="' + (on === 'adm') + '"' + (on === 'adm' ? '' : ' onclick="goAdm()"') + '>מסך מפקד' + (on === 'vol' && load('adm') && allNew() ? '<i>' + allNew() + '</i>' : '') + '</button></div>' : '') + (extra || '') + (gear ? '<button class="gear" aria-label="הגדרות" title="הגדרות" aria-pressed="' + (view === 'staff' || view === 'mycode') + '" onclick="openSet()">' + GEAR + (state && state.asks && state.asks.length ? '<i>' + state.asks.length + '</i>' : '') + '</button>' : '') + '</div>';
 }
 
 /* ----- מתנדב ----- */
@@ -946,7 +948,7 @@ function setVolTab(t) { volTab = t; volRender(vstate); }
 function volRender(s) {
   vstate = shownOf.vol = s;
   if (s.mission) cache[s.mission.id] = s;
-  var h = '<div class="me"><b>' + esc(s.name) + '</b><span>תעודה ' + esc(s.pass) + '</span></div>' + (s.cmd || load('adm') ? switcher('vol') : '') + '<div class="duo main"><button onclick="openMine()">האירועים שלי</button>' + boardBtn(s, boardOn) + '</div>';
+  var h = meCard(s.name, 'תעודה ' + s.pass) + (s.cmd || load('adm') ? switcher('vol') : '') + '<div class="duo main"><button onclick="openMine()">האירועים שלי</button>' + boardBtn(s, boardOn) + '</div>';
   var m = s.mission, r = s.report;
   watchVol(s.events);
   if (boardOn) { geoMsg = ''; show(h + boardView(s)); return; }
