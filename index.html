@@ -148,6 +148,10 @@
   .topbar > button.gear { padding: 0; width: 46px; } .gear svg { display: block; width: 24px; height: 24px; margin: 0 auto; }
   .menu button { display: flex; justify-content: space-between; align-items: center; text-align: right; margin: 0 0 10px; } .menu button::after { content: '‹'; font-size: 22px; line-height: 1; }
   .switch button { white-space: nowrap; } @media (max-width: 385px) { .topbar { gap: 6px; } .topbar .switch button { font-size: 13.5px; padding-left: 4px; padding-right: 4px; } .topbar > button { padding: 7px 9px; font-size: 13px; } .topbar > button.gear { width: 40px; } }
+  .duo.main button.new { background: #1c7442; color: #fff; border-color: #1c7442; font-weight: bold; } .duo.main button.new[aria-pressed=true] { background: #12522e; border-color: #12522e; }
+  .backbar { position: sticky; top: 0; z-index: 6; margin: 0 -4px 10px; padding: 6px 4px; background: #eef1f4; } .backbar button { width: auto; margin: 0; padding: 9px 18px; font-size: 15px; } @supports (padding: env(safe-area-inset-top)) { .backbar { padding-top: calc(6px + env(safe-area-inset-top)); } }
+  .mini { border-top: 1px solid #dbe1e6; padding: 6px 0; } .mini .ln { display: flex; gap: 6px; align-items: center; } .mini .pname { flex: 1; min-width: 0; line-height: 1.3; } .mini .pname > div { font-size: 15.5px; line-height: 1.25; } .mini .pname small { font-size: 12.5px; color: #55636f; } .mini .pname span { display: block; font-size: 12.5px; color: #55636f; }
+  .mini .ln > .btn, .mini .ln > button { flex: none; width: auto; margin: 0; padding: 6px 9px; font-size: 13.5px; border-radius: 9px; } .mini.open { background: #f3f7fa; margin: 0 -8px; padding: 7px 8px 10px; border-radius: 10px; } .mini .more label { margin-top: 8px; }
   .topbar > button[aria-pressed=true] { background: #17456e; color: #fff; }
   .duo { display: flex; gap: 8px; margin: 0 0 12px; } .duo button { position: relative; flex: 1; margin: 0; padding: 9px 6px; font-size: 15px; border-radius: 11px; background: #fff; color: #17456e; border: 1px solid #c3d0dc; } .duo button[aria-pressed=true] { background: #17456e; color: #fff; border-color: #17456e; }
   .duo i, .names i { min-width: 21px; padding: 1px 6px; border-radius: 99px; background: #a82a2a; color: #fff; font: bold 13px/19px Arial, sans-serif; text-align: center; } .duo i { display: inline-block; margin-right: 7px; vertical-align: middle; }
@@ -239,7 +243,7 @@ Object.defineProperty(google.script, 'run', { get: function () {
   });
   window.addEventListener('appinstalled', function () { box.hidden = true; });
 })();
-var VERSION = '37.1';
+var VERSION = '37.2';
 document.getElementById('ver').textContent = 'v' + VERSION;
 document.getElementById('ver').onclick = function () { if (active !== 'adm' && load('mode') !== 'ext') goAdm(); }; // במסך של גורם חוץ הלחיצה לא עושה כלום. // כניסת מפקד גם ממכשיר שכבר מחובר כמתנדב
 var Q = new URLSearchParams(location.search), LINK_EV = /^[0-9a-f]{8}$/.test(Q.get('e') || '') ? Q.get('e') : Q.get('c') === '1' ? 'cmd' : '';
@@ -297,7 +301,7 @@ var askYes = null;
 var wmText = '';
 function watermark() {
   var s = shownOf[active], box = document.getElementById('wm');
-  var who = !s ? '' : active === 'adm' ? s.me.split(',')[0] : active === 'vol' ? s.name + ' · תעודה ' + s.pass : s.name + ' · צפייה בלבד';
+  var who = !s ? '' : active === 'adm' ? s.me.split(',')[0] : active === 'vol' ? s.name + ' · תעודה ' + s.pass : s.name + (s.role ? ' · ' + s.role : '');
   var t = who && who + '|' + clock();
   if (t === wmText) return;
   wmText = t; box.hidden = !t;
@@ -499,12 +503,13 @@ function tab(on, click, top, sub, badge, st, stop) {
   return '<button class="tab' + (badge ? ' bdg' : '') + '" role="tab" aria-selected="' + !!on + '" onclick="' + click + '"><b>' + esc(top) + '</b><span>' + esc(sub) + '</span>' + (st ? '<em class="pill p-' + st[0] + '">' + st[1] + '</em>' : '') + (stop ? '<span class="stopd">אין צורך בנוספים</span>' : '') + (badge ? '<i>' + badge + '</i>' : '') + '</button>';
 }
 function evTabs(s) {
-  // הארכיון למעלה בצד שמאל, רק אצל המנהל הכללי
-  var top = switcher('adm', s.owner ? '<button aria-pressed="' + (view === 'arch') + '" onclick="openArch()">ארכיון</button>' : '', true);
+  // הקפצה חדשה, ולידה הארכיון למי שמורשה
+  var top = switcher('adm', '', true) + '<div class="duo main"><button class="new" aria-pressed="' + (view !== 'arch' && !s.mission && ev === 'new') + '" onclick="goEv(\'new\')">הקפצה חדשה</button>' +
+    (s.arch ? '<button aria-pressed="' + (view === 'arch') + '" onclick="openArch()">ארכיון</button>' : '') + '</div>';
   if (!s.events.length) return top;
   return top + '<div class="tabs" role="tablist" aria-label="אירועים פתוחים">' + s.events.map(function (e) {
     return tab(s.mission && s.mission.id === e.id, "goEv('" + esc(e.id) + "')", e.address, e.title, eventNew(e), null, e.stopped);
-  }).join('') + tab(!s.mission, "goEv('new')", '+', 'אירוע חדש') + '</div>';
+  }).join('') + '</div>';
 }
 function goEv(id) {
   if (busy) return;
@@ -512,9 +517,13 @@ function goEv(id) {
   ev = id; seq++; showLast = false; sticky = false; error('');
   if (id === 'new' || view === 'arch') view = 'manage';
   app.querySelectorAll('.tab').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('onclick').indexOf("'" + id + "'") >= 0); });
-  fromCache(id, state, admRender);
+  if (cache[id]) fromCache(id, state, admRender);
+  else if (state && (id === 'new' || (!id && !state.events.length))) { // המסך הריק מוצג מיד, בלי לחכות לשרת
+    var x = JSON.parse(JSON.stringify(state)); x.mission = x.last = null; x.reports = []; x.messages = []; x.photos = []; x.canDecide = x.canDrop = false; admRender(x);
+  }
   poll('adminState', 'adm', admRender);
 }
+function leaveNew() { var e = state.events; goEv(e.length ? e[e.length - 1].id : ''); window.scrollTo(0, 0); }
 // הסטטוס של המתנדב באירוע
 function myStatus(e) {
   if (!e.availability) return null;
@@ -527,8 +536,7 @@ function myStatus(e) {
   return e.approval === 'ממתין' ? ['wait', 'זמין, ממתין לאישור'] : ['no', 'לא אושרת'];
 }
 function volTabs(s) {
-  if (s.events.length < 2) return '';
-  return '<p class="muted">יש כמה אירועים פתוחים. בחר את האירוע:</p><div class="tabs" role="tablist" aria-label="אירועים פתוחים">' + s.events.map(function (e) {
+  return '<div class="tabs" role="tablist" aria-label="אירועים פתוחים">' + s.events.map(function (e) {
     return tab(s.mission && s.mission.id === e.id, "goVolEv('" + esc(e.id) + "')", e.address, e.title, 0, myStatus(e), e.stopped && !e.availability); // מי שכבר דיווח רואה את הסטטוס שלו
   }).join('') + '</div>';
 }
@@ -650,10 +658,10 @@ function goExt() { if (wait(goExt)) return; seq++; news = []; save('mode', 'ext'
 function extStart() { show('<p>טוען...</p>'); poll('externalState', 'ext', extRender); }
 function extLoginScreen() {
   stopPoll(); active = ''; news = []; drawNews();
-  show('<div class="card"><h1>כניסת גורם חוץ</h1><p class="muted">הקוד נשלח אליך ממפקד היחידה.</p>' +
+  show(backBar('goVol()', 'חזרה') + '<div class="card"><h1>כניסת גורם חוץ</h1><p class="muted">הקוד נשלח אליך ממפקד היחידה.</p>' +
     '<label for="xp">טלפון</label><input id="xp" type="tel" autocomplete="tel">' +
     '<label for="xc">קוד כניסה, 6 ספרות</label><input id="xc" inputmode="numeric" maxlength="6" autocomplete="off">' +
-    '<button onclick="extLogin()">כניסה</button></div><button class="light" onclick="goVol()">חזרה</button>');
+    '<button onclick="extLogin()">כניסה</button></div>');
 }
 function extLogin() { call('externalLogin', [val('xp'), val('xc')], function (t) { save('ext', t); extStart(); }); }
 function extOut() { ask('להתנתק מהמכשיר הזה?', function () { save('ext', ''); goVol(); }); }
@@ -663,29 +671,45 @@ function goExtEv(id) {
   fromCache(id, null, extRender);
   poll('externalState', 'ext', extRender);
 }
+function wazeBtn(m) {
+  return '<a class="btn" href="' + esc(waze(m, m.nav)) + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 21l8-4 8 4z"/></svg>ניווט ב-Waze</a>';
+}
+var extTab = 'mine';
+function setExtTab(t) { extTab = t; extRender(shownOf.ext); }
 function extRender(s) {
   shownOf.ext = s;
-  var m = s.mission, h = '<p class="muted">' + esc(s.name) + ' · ' + esc(s.role) + ' · צפייה בלבד</p>';
+  var m = s.mission, h = '<div class="me"><b>' + esc(s.name) + '</b>' + (s.role ? '<span>' + esc(s.role) + '</span>' : '') + '</div>';
   var out = '<button class="light" onclick="extOut()">התנתקות</button>';
   if (!m) { show(h + '<div class="card none"><h1>אין אירועים פתוחים</h1><p>הדף מתרענן לבד.</p></div>' + out); return; }
   volEv = m.id; cache[m.id] = s;
-  if (s.events.length > 1) h += '<div class="tabs" role="tablist" aria-label="אירועים פתוחים">' + s.events.map(function (e) {
+  h += '<div class="tabs" role="tablist" aria-label="אירועים פתוחים">' + s.events.map(function (e) {
     return tab(e.id === m.id, "goExtEv('" + esc(e.id) + "')", e.address, e.title);
   }).join('') + '</div>';
-  h += '<div class="card"><h1>' + esc(m.title) + '</h1>' + (m.kind ? '<p><span class="pill ' + (m.kind === 'לידיעה' ? 'p-wait' : 'p-no') + '">' + esc(m.kind) + '</span></p>' : '') +
-    '<p>מרחב ' + esc(m.region) + ', ' + esc(m.address) + '</p><p class="muted">נפתח ' + esc(m.opened) + '</p>' +
-    (m.commander ? '<p>מפקד האירוע: <b>' + esc(m.commander) + '</b></p>' : '') + (m.leader ? '<p>ראש צוות: <b>' + esc(m.leader) + '</b></p>' : '') + '</div>';
+  // מה כבר נקרא בעדכונים נשמר במכשיר
+  var ups = m.updates || [], was = {};
+  try { was = JSON.parse(load('seenX') || '{}'); } catch (e) {}
+  if (extTab === 'all' && !document.hidden && was[m.id] !== ups.length) {
+    was[m.id] = ups.length;
+    Object.keys(was).forEach(function (k) { if (!s.events.some(function (e) { return e.id === k; })) delete was[k]; });
+    save('seenX', JSON.stringify(was));
+  }
+  var fresh = Math.max(0, ups.length - (was[m.id] || 0));
+  h += '<div class="duo"><button aria-pressed="' + (extTab !== 'all') + '" onclick="setExtTab(\'mine\')">פרטי אירוע</button><button aria-pressed="' + (extTab === 'all') + '" onclick="setExtTab(\'all\')">עדכונים' + (fresh ? '<i>' + fresh + '</i>' : '') + '</button></div>';
+  if (extTab === 'all') { show(h + '<div class="wa-box"><div class="hd"><b>עדכונים מהמפקדים</b></div>' + updatesChat(ups, 'vol', 'ch_ext') + '</div>' + out); return; }
+  h += '<div class="card">' + topline(m) + facts(m) + crew(m.commander, m.leader) + wazeBtn(m) + '</div>';
   var groups = [['way', 'בדרך לזירה', function (p) { return p.departed && !p.arrived && !p.finished; }], ['here', 'בזירה', function (p) { return p.arrived && !p.finished; }],
     ['ok', 'אושרו, טרם יצאו', function (p) { return !p.departed && !p.arrived && !p.finished; }], ['done', 'סיימו', function (p) { return p.finished; }]];
+  var body = '', sum = '';
   groups.forEach(function (g) {
     var list = s.people.filter(g[2]);
+    sum += '<div class="step s-' + { way: 'way', here: 'here', ok: 'free', done: 'done' }[g[0]] + '">' + { way: 'בדרך', here: 'בזירה', ok: 'אושרו', done: 'סיימו' }[g[0]] + '<b>' + list.length + '</b></div>';
     if (!list.length && g[0] !== 'way' && g[0] !== 'here') return;
-    h += '<div class="card"><p class="status"><span class="pill p-' + g[0] + '">' + g[1] + ': ' + list.length + '</span></p>' + list.map(function (p) {
+    body += '<div class="card"><p class="status"><span class="pill p-' + g[0] + '">' + g[1] + ': ' + list.length + '</span></p>' + list.map(function (p) {
       var t = [['יצא', p.departed], ['הגיע', p.arrived], ['סיים', p.finished]].filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ' ' + hour(x[1]); }).join(' · ');
       return '<div class="person"><b>' + esc(p.name) + '</b>' + (t ? '<div class="muted">' + t + '</div>' : '') + '</div>';
     }).join('') + '</div>';
   });
-  show(h + out);
+  show(h + '<div class="card"><p class="status" style="margin:0">תמונת מצב</p><div class="steps">' + sum + '</div></div>' + body + out);
 }
 
 function volStart() { warmShow('vol', volRender); poll('volunteerState', 'vol', volRender); }
@@ -738,7 +762,7 @@ function locate() {
 var missionId = '';
 var vstate = null;
 function rep(a) {
-  if (a === 'available') { save('told', '1'); locate(); } else geoSay('');
+  if (a === 'available') locate(); else geoSay('');
   quick('sendReport', [load('vol'), missionId, a], function (s) {
     var r = s.report, e = s.events.filter(function (x) { return x.id === s.mission.id; })[0];
     if (e) {
@@ -819,9 +843,9 @@ function banner(on) {
 }
 function openMine() {
   leave(); stopPoll(); error('');
-  show('<button class="light" style="margin:0 0 14px" onclick="volStart()">חזרה</button><div class="card"><h1>האירועים שלי</h1><p>טוען...</p></div>');
+  show(backBar('volStart()', 'חזרה') + '<div class="card"><h1>האירועים שלי</h1><p>טוען...</p></div>');
   call('myArchive', [load('vol')], function (list) {
-    show('<button class="light" style="margin:0 0 14px" onclick="volStart()">חזרה</button><div class="card"><h1>האירועים שלי</h1><p class="muted">' + (list.length ? 'אירועים שיצאת אליהם: ' + list.length : 'עוד אין אירועים שהסתיימו.') + '</p></div>' + list.map(function (e) {
+    show(backBar('volStart()', 'חזרה') + '<div class="card"><h1>האירועים שלי</h1><p class="muted">' + (list.length ? 'אירועים שיצאת אליהם: ' + list.length : 'עוד אין אירועים שהסתיימו.') + '</p></div>' + list.map(function (e) {
       var p = place(e.address);
       return '<div class="card"><p class="status" style="margin-top:0">' + esc(String(e.date).split(' ')[0]) + '</p><dl class="facts"><dt>אופי האירוע</dt><dd>' + esc(e.title) + '</dd><dt>' + (p[1] ? 'עיר' : 'כתובת') + '</dt><dd>' + esc(p[0]) + '</dd>' + (p[1] ? '<dt>רחוב</dt><dd>' + esc(p[1]) + '</dd>' : '') + '</dl>' +
         '<div class="times" style="grid-template-columns:repeat(3,1fr)">' + [['יציאה', e.departed, 'way'], ['הגעה', e.arrived, 'here'], ['סיום', e.finished, 'done']].map(function (x) { return '<div' + (x[1] ? ' class="s-' + x[2] + '"' : '') + '>' + x[0] + '<b>' + (x[1] ? hour(x[1]) : '&ndash;') + '</b></div>'; }).join('') + '</div></div>';
@@ -864,11 +888,18 @@ function volRender(s) {
     (m.isLeader ? '<p class="status">אתה ראש צוות באירוע הזה</p>' : '') +
     volTimes([r && r.availability === 'זמין' && r.reported, r && r.departed, r && r.arrived, r && r.finished]) +
     '<p class="muted" id="geo" role="status"' + (geoMsg ? '' : ' hidden') + '>' + esc(geoMsg) + '</p>';
+  // כבר יצא לאירוע אחר: רואים הכול, אבל לא מדווחים כאן עד שמסיימים שם
+  var other = !(r && (r.departed || r.arrived)) && s.events.filter(function (e) { return e.id !== m.id && e.approval === 'מאושר' && e.availability === 'זמין' && (e.departed || e.arrived) && !e.finished; })[0];
+  if (other && !(r && (r.finished || r.approval === 'בוטל')) && !full) {
+    h += '<p class="other" style="font-size:15px;padding:9px 12px"><b>אתה פעיל באירוע ב' + esc(other.address) + '.</b><br>אפשר לדווח כאן אחרי שמסיימים שם.</p><button onclick="goVolEv(\'' + esc(other.id) + '\')">מעבר לאירוע שלי</button>' +
+      (r && r.availability === 'זמין' && r.approval !== 'לא אושר' ? '<button class="light" onclick="rep(\'unavailable\')">כבר לא זמין לאירוע הזה</button>' : '') + '</div>';
+    show(h); return;
+  }
   if (ok) {
     h += (r.departed || r.finished ? '' : '<button class="green" onclick="rep(\'departed\')">יצאתי</button>') +
       (r.arrived || r.finished ? '' : '<button onclick="rep(\'arrived\')">הגעתי</button>') +
       (r.arrived && !r.finished ? '<button class="red" onclick="finish()">סיימתי</button>' : '') +
-      (r.finished ? '' : '<a class="btn ' + (r.arrived ? 'light' : '') + '" href="' + esc(waze(m, m.nav)) + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 21l8-4 8 4z"/></svg>ניווט ב-Waze</a>');
+      (r.arrived || r.finished ? '' : wazeBtn(m));
   } else if (r && r.approval === 'בוטל') {
     h += '<p class="status">' + esc(r.approver) + ' ביטל את היציאה שלך. אין צורך להגיע, תודה רבה!</p>';
   } else if (r && r.availability === 'זמין') {
@@ -877,7 +908,7 @@ function volRender(s) {
     h += '<p class="status">דיווחת שאתה לא זמין.</p>';
   }
   if (full) h += '<p class="status">אין צורך במתנדבים נוספים באירוע הזה. תודה רבה!</p>';
-  else if (!r || r.availability !== 'זמין') h += '<button class="yellow" onclick="rep(\'available\')">אני זמין</button>' + (load('told') ? '' : '<p class="muted">מרגע הדיווח ועד הסיום, כשהאפליקציה פתוחה, המפקדים רואים במפה איפה אתה. המיקום נמחק בסיום האירוע.</p>'); // ההסבר מופיע רק עד הדיווח הראשון במכשיר
+  else if (!r || r.availability !== 'זמין') h += '<button class="yellow" onclick="rep(\'available\')">אני זמין</button>';
   if (full ? false : !r || (r.availability === 'זמין' && r.approval !== 'לא אושר' && r.approval !== 'בוטל' && !r.arrived && !r.finished))
     h += '<button class="light" onclick="rep(\'unavailable\')">' + (r ? 'כבר לא זמין' : 'לא זמין') + '</button>';
   h += '</div>';
@@ -892,8 +923,8 @@ function volRender(s) {
 /* ----- מפקד ----- */
 function adminLoginScreen() {
   stopPoll(); active = ''; news = []; drawNews();
-  show('<div class="card"><h1>כניסת מפקד</h1><label for="code">קוד מפקד</label><input id="code" type="password" autocapitalize="off" autocomplete="off"><p class="muted">בכניסה הראשונה: הקוד שקיבלת מהמנהל הכללי. אחריה תבחר קוד משלך.</p>' +
-    '<button onclick="doAdmin()">כניסה</button></div><button class="light" onclick="goVol()">חזרה</button>');
+  show(backBar('goVol()', 'חזרה') + '<div class="card"><h1>כניסת מפקד</h1><label for="code">קוד מפקד</label><input id="code" type="password" autocapitalize="off" autocomplete="off"><p class="muted">בכניסה הראשונה: הקוד שקיבלת מהמנהל הכללי. אחריה תבחר קוד משלך.</p>' +
+    '<button onclick="doAdmin()">כניסה</button></div>');
 }
 function doAdmin() {
   var c = val('code');
@@ -941,7 +972,7 @@ function closeM() {
   var out = people.filter(function (p) { return p.approval === 'מאושר' && p.departed && !p.arrived && !p.finished; }).map(function (p) { return p.name; });
   var still = people.filter(function (p) { return p.arrived && !p.finished; }).map(function (p) { return p.name; });
   var noRep = people.filter(function (p) { return p.finished && !p.personal; }).map(function (p) { return p.name; });
-  show('<div class="card"><h1>סיום אירוע</h1>' +
+  show(backBar('admStart()', 'חזרה') + '<div class="card"><h1>סיום אירוע</h1>' +
     (noRep.length ? '<p class="status">סיימו ועוד לא שלחו דו״ח אישי: ' + esc(noRep.join(', ')) + '</p>' : '') +
     (still.length || noRep.length ? '<p class="muted">אחרי הסגירה כבר לא יוכלו לשלוח דו״ח אישי.</p>' : '') +
     (still.length ? '<p class="status">עדיין לא דיווחו סיום: ' + esc(still.join(', ')) + '</p>' : '') +
@@ -949,8 +980,7 @@ function closeM() {
     '<p>סוג האירוע: <b>' + esc(current.title) + '</b></p><label for="gn">בן או בת</label><select id="gn"><option value="">בחירה</option>' + options(['בן', 'בת'], current.gender) + '</select>' +
     '<label for="ga">גיל (אם ידוע)</label><input id="ga" inputmode="numeric" maxlength="3" value="' + esc(current.age) + '">' +
     '<label for="sm">מה נעשה (לתקן אם שונה)</label><textarea id="sm" rows="3">גופה הועברה למכון לרפואה משפטית\nממצאים לקבורה</textarea>' +
-    '<button class="red" onclick="endM()">סגירת האירוע והפקת דוח</button>' +
-    '<button class="light" onclick="admStart()">חזרה</button></div>');
+    '<button class="red" onclick="endM()">סגירת האירוע והפקת דוח</button></div>');
 }
 function endM() {
   call('closeMission', [load('adm'), { gender: val('gn'), age: val('ga'), summary: val('sm') }], function (s) { showLast = true; ev = 'closed:' + s.last.id; view = 'manage'; admRender(s); poll('adminState', 'adm', admRender); });
@@ -1278,26 +1308,34 @@ var people = [], current = null;
 var setTab = '';
 function openSet() { var open = view === 'staff' || view === 'mycode'; setTab = ''; if (!open) error(''); setView(open ? 'manage' : 'staff'); window.scrollTo(0, 0); }
 function openPart(t) { setTab = t; error(''); setView(t === 'mycode' ? 'mycode' : 'staff'); window.scrollTo(0, 0); }
+// כפתור חזרה שנשאר למעלה גם כשגוללים
+function backBar(click, name) { return '<div class="backbar"><button class="light" onclick="' + click + '">' + name + '</button></div>'; }
 function settings(s) {
-  var top = switcher('adm', s.owner ? '<button aria-pressed="false" onclick="openArch()">ארכיון</button>' : '', true);
-  var back = '<button class="light" style="margin:0 0 14px" onclick="openPart(\'\')">חזרה להגדרות</button>';
+  var top = switcher('adm', '', true), back = backBar("openPart('')", 'חזרה');
   if (setTab === 'ring') return top + back + ringCard();
   if (s.owner && setTab === 'staff') return top + back + staffView(s);
   if (s.owner && setTab === 'ext') return top + back + externalsView(s);
   if (s.owner && setTab === 'link') return top + back + linkCard(s);
   function b(t, name) { return '<button class="light" onclick="openPart(\'' + t + '\')">' + name + '</button>'; }
-  return top + '<div class="card menu"><h1>הגדרות</h1>' + b('mycode', 'הקוד האישי שלי') + (s.owner ? b('staff', 'מפקדים וקודים') + b('ext', 'גורמי חוץ') : '') + b('ring', 'צלצול') + '</div>' +
-    '<button class="light" onclick="openSet()">חזרה למסך המפקד</button>';
+  return top + backBar('openSet()', 'חזרה') + '<div class="card menu"><h1>הגדרות</h1>' + b('mycode', 'הקוד האישי שלי') + (s.owner ? b('staff', 'מפקדים וקודים') + b('ext', 'גורמי חוץ') : '') + b('ring', 'צלצול') + '</div>';
+}
+// שורה קצרה לכל אדם. "ניהול" פותח את שאר הפעולות שלו, אחד בכל פעם
+var openRow = '';
+function rowOpen(k) { openRow = openRow === k ? '' : k; error(''); admRender(state); }
+function mini(k, name, role, code, note, link, more) {
+  return '<div class="mini' + (openRow === k ? ' open' : '') + '"><div class="ln"><div class="pname"><div><b>' + esc(name) + '</b> <small>' + esc(role) + '</small></div><span>' + (code ? 'קוד: <b dir="ltr">' + esc(code) + '</b>' + (note ? ' ' + note : '') : 'עוד אין קוד') + '</span></div>' +
+    (link ? '<a class="btn green" href="' + link + '" aria-label="שליחת הקוד ל' + esc(name) + ' בוואטסאפ">שליחה</a>' : '') +
+    '<button class="light" aria-expanded="' + (openRow === k) + '" onclick="rowOpen(\'' + k + '\')">' + (openRow === k ? 'סגירה' : 'ניהול') + '</button></div>' + (openRow === k ? '<div class="more">' + more + '</div>' : '') + '</div>';
 }
 function staffView(s) {
   var h = '<div class="card"><h1>מפקדים וקודים</h1><p class="muted">לכל מפקד קוד אישי. שולחים לו אותו בפרטי בלבד.</p>';
   s.staff.forEach(function (c, i) {
     var text = 'שלום ' + c.name + ', זו הכניסה שלך כמפקד למערכת ההקפצה:\n' + APP_URL + '?c=1\n' + (c.chose ? 'הקוד שלך' : 'קוד לכניסה הראשונה') + ': ' + c.code + (c.chose ? '' : '\nאחרי הכניסה תתבקש לבחור קוד קל משלך.') + '\nנא לא להעביר את הקוד לאחרים.';
-    h += '<div class="person"><b>' + esc(c.name) + '</b><br><span class="muted">' + esc(c.role) + '</span>' +
-      (c.code ? '<br>קוד: <b dir="ltr">' + esc(c.code) + '</b> <span class="muted">' + (c.chose === 'המנהל קבע' ? '(אתה קבעת)' : c.chose ? '(הוא בחר)' : '(התחלתי, עוד לא בחר)') + '</span><a class="btn green" href="https://wa.me/?text=' + encodeURIComponent(text) + '">שליחת הקוד בוואטסאפ</a>' : '<br>עוד אין קוד') +
-      '<div class="row"><button class="light" onclick="staff(' + i + ',\'code\')">' + (c.code ? 'קוד התחלתי חדש' : 'יצירת קוד') + '</button>' +
-      '<button class="stop" onclick="staff(' + i + ',\'remove\')">הסרה</button></div>' +
-      '<label for="sc' + c.index + '">קביעת קוד ל' + esc(c.name) + '</label><div class="row"><input id="sc' + c.index + '" autocapitalize="off" autocomplete="off" maxlength="20" placeholder="לפחות 6 ספרות או אותיות"><button class="green" style="flex:0 0 30%;margin:0" onclick="giveCode(' + i + ')">שמירה</button></div></div>';
+    var may = s.archers.indexOf(c.name) >= 0;
+    h += mini('s' + c.index, c.name, c.role, c.code, (c.chose === 'המנהל קבע' ? '(אתה קבעת)' : c.chose ? '(הוא בחר)' : '(התחלתי)') + (may ? ' · ארכיון' : ''), c.code && 'https://wa.me/?text=' + encodeURIComponent(text),
+      '<label for="sc' + c.index + '">קביעת קוד ל' + esc(c.name) + '</label><div class="row"><input id="sc' + c.index + '" autocapitalize="off" autocomplete="off" maxlength="20" placeholder="לפחות 6 ספרות או אותיות"><button class="green" style="flex:0 0 30%;margin:0" onclick="giveCode(' + i + ')">שמירה</button></div>' +
+      '<div class="row"><button class="light" onclick="staff(' + i + ',\'code\')">' + (c.code ? 'קוד התחלתי חדש' : 'יצירת קוד') + '</button><button class="light" onclick="staff(' + i + ',\'arch\')">' + (may ? 'סגירת הארכיון' : 'פתיחת הארכיון') + '</button></div>' +
+      '<button class="stop" onclick="staff(' + i + ',\'remove\')">הסרה</button>');
   });
   return h + (s.staff.length ? '' : '<p>עוד אין מפקדים נוספים.</p>') + '</div><div class="card"><h1>הוספת מפקד</h1>' +
     '<label for="cn">שם מלא</label><input id="cn"><label for="cr">תפקיד</label><input id="cr">' +
@@ -1311,12 +1349,11 @@ function linkCard(s) {
 }
 // גורמי חוץ, למנהל הכללי בלבד
 function externalsView(s) {
-  return '<div class="card"><h1>גורמי חוץ</h1><p class="muted">צפייה בלבד: פרטי האירוע ומי מהמתנדבים בדרך או בזירה. בלי טלפונים, הודעות, תמונות או ניהול.</p>' +
+  return '<div class="card"><h1>גורמי חוץ</h1><p class="muted">רואים את פרטי האירוע, ההערות, העדכונים הכלליים, הניווט, ומי בדרך או בזירה. לא רואים טלפונים, הודעות אישיות או תמונות, ולא יכולים לשנות כלום.</p>' +
     (s.externals.length ? '' : '<p>עוד אין גורמי חוץ.</p>') + s.externals.map(function (x, i) {
-      var text = 'שלום ' + x.name + ', נפתחה לך גישת צפייה באירועי יחידת אח״י מחוז מרכז:\n' + APP_URL + '\nלוחצים על כניסת גורם חוץ, ומזינים את הטלפון שלך ואת הקוד: ' + x.pin + '\nהגישה אישית. נא לא להעביר את הקוד לאחרים.';
-      return '<div class="person"><b>' + esc(x.name) + '</b><br><span class="muted">' + esc(x.role) + ' · ' + esc(x.phone) + '</span><br>קוד: <b dir="ltr">' + esc(x.pin) + '</b>' +
-        '<a class="btn green" href="https://wa.me/' + intl(x.phone) + '?text=' + encodeURIComponent(text) + '">שליחת הקוד בוואטסאפ</a>' +
-        '<div class="row"><button class="light" onclick="ext(' + i + ',\'code\')">החלפת קוד</button><button class="stop" onclick="ext(' + i + ',\'remove\')">הסרה</button></div></div>';
+      var text = 'שלום ' + x.name + ', נפתחה לך גישה לאירועי יחידת אח״י מחוז מרכז:\n' + APP_URL + '\nלוחצים על כניסת גורם חוץ, ומזינים את הטלפון שלך ואת הקוד: ' + x.pin + '\nהגישה אישית. נא לא להעביר את הקוד לאחרים.';
+      return mini('x' + x.index, x.name, x.role + ' · ' + x.phone, x.pin, '', 'https://wa.me/' + intl(x.phone) + '?text=' + encodeURIComponent(text),
+        '<div class="row"><button class="light" onclick="ext(' + i + ',\'code\')">החלפת קוד</button><button class="stop" onclick="ext(' + i + ',\'remove\')">הסרה</button></div>');
     }).join('') + '</div><div class="card"><h1>הוספת גורם חוץ</h1>' +
     '<label for="xn">שם מלא</label><input id="xn" placeholder="לדוגמה: ישראל ישראלי"><label for="xt">טלפון</label><input id="xt" type="tel">' +
     '<label for="xr">תיאור תפקיד</label><input id="xr" placeholder="לדוגמה: בוחן מרחב שפלה"><button class="green" onclick="addExt()">הוספה ויצירת קוד</button></div>';
@@ -1347,8 +1384,8 @@ function giveCode(i) {
 function staff(i, what) {
   var c = state.staff[i];
   function go() { adm('changeCommander', [c.index, c.name, what]); }
-  if (what !== 'remove' && !c.code) go();
-  else ask(what === 'remove' ? 'להסיר את ' + c.name + '? הקוד שלו יפסיק לעבוד.' : 'להחליף ל' + c.name + ' קוד? הקוד הישן יפסיק לעבוד, והוא יתבקש לבחור קוד חדש.', go);
+  if (what === 'code' && !c.code) go();
+  else ask(what === 'arch' ? (state.archers.indexOf(c.name) >= 0 ? 'לסגור ל' + c.name + ' את הארכיון?' : 'לפתוח ל' + c.name + ' את הארכיון? הוא יראה את כל האירועים שהיו, כולל הדוחות והתמונות.') : what === 'remove' ? 'להסיר את ' + c.name + '? הקוד שלו יפסיק לעבוד.' : 'להחליף ל' + c.name + ' קוד? הקוד הישן יפסיק לעבוד, והוא יתבקש לבחור קוד חדש.', go);
 }
 
 /* צלצול במסך המפקד */
@@ -1650,13 +1687,13 @@ function sendAll() { call('broadcast', [load('adm'), val('bc')], function (s) { 
 var codeLater = false;
 function codeView(s) {
   var first = s.askCode;
-  return '<div class="card"><h1>' + (first ? 'שלום ' + esc(s.me.split(',')[0]) + ', בחר קוד אישי' : 'הקוד שלי') + '</h1>' +
+  return (first ? '' : switcher('adm', '', true) + backBar("openPart('')", 'חזרה')) + '<div class="card"><h1>' + (first ? 'שלום ' + esc(s.me.split(',')[0]) + ', בחר קוד אישי' : 'הקוד שלי') + '</h1>' +
     (first ? '<p>מהכניסה הבאה תיכנס עם הקוד שתבחר עכשיו. הקוד שקיבלת יפסיק לעבוד.</p>' : s.myCode ? '<p>הקוד עכשיו: <b dir="ltr">' + esc(s.myCode) + '</b></p>' : '<p>עוד לא בחרת קוד קל. הקוד הראשי שלך ממשיך לעבוד גם אחרי הבחירה.</p>') +
     '<label for="mc1">קוד חדש, לפחות 6 ספרות או אותיות</label><input id="mc1" autocapitalize="off" autocomplete="off" maxlength="20">' +
     '<label for="mc2">אותו קוד שוב</label><input id="mc2" autocapitalize="off" autocomplete="off" maxlength="20">' +
     '<p class="muted">אל תבחר קוד שמשמש אותך במקום אחר, כמו בנק או טלפון.</p>' +
     '<button class="green" onclick="saveCode()">שמירת הקוד</button></div>' +
-    (!first ? '<button class="light" onclick="openPart(\'\')">חזרה להגדרות</button>' : s.events.length ? '<button class="light" onclick="codeLater = true; admRender(state)">יש אירוע פתוח, אבחר אחר כך</button>' : '');
+    (first && s.events.length ? '<button class="light" onclick="codeLater = true; admRender(state)">יש אירוע פתוח, אבחר אחר כך</button>' : '');
 }
 function saveCode() {
   var a = val('mc1'), b = val('mc2');
@@ -1664,11 +1701,11 @@ function saveCode() {
   call('setMyCode', [load('adm'), a], function (key) { save('adm', key); state.askCode = false; view = 'manage'; admStart(); });
 }
 
-// ניהול, דשבורד, ולמנהל הכללי גם ארכיון
+// ניהול ודשבורד
 function nav(s, waiting) {
   var c = countNew(feeds.filter(function (e) { return s.mission && e.id === s.mission.id; })[0]);
   function b(v, name) { return '<button aria-pressed="' + (view === v) + '" onclick="setView(\'' + v + '\')">' + name + '</button>'; }
-  if (!s.mission) { if (view === 'arch') return '<div class="duo">' + b('manage', 'הקפצה חדשה') + '</div>'; view = 'manage'; return ''; }
+  if (!s.mission) { if (view !== 'arch') view = 'manage'; return ''; }
   var total = s.canDecide ? c.st + newPersonal(s) + newGroup(s) : 0; // ממתינים לאישור, שינויי סטטוס והודעות שעוד לא ראה
   return '<div class="duo">' + b('manage', 'ניהול אירוע' + (c.ph ? '<i>' + c.ph + '</i>' : '')) + b('dash', 'דשבורד מפקדים' + (total ? '<i>' + total + '</i>' : '')) + '</div>';
 }
@@ -1698,9 +1735,10 @@ function archFind() {
 }
 function archView() {
   if (archOne) return archEvent(archOne);
-  if (!arch) return '<div class="card"><h1>ארכיון</h1><p>טוען...</p></div>';
-  if (!arch.length) return '<div class="card none"><h1>הארכיון ריק</h1><p>כל אירוע שייסגר יעבור לכאן לבד.</p></div>';
-  return '<div class="card"><h1>ארכיון אירועים</h1><input id="aq" type="search" aria-label="חיפוש בארכיון" placeholder="חיפוש: תאריך, עיר, סוג, מפקד" oninput="archFind()"><p class="status" id="an"></p></div>' +
+  var back = backBar('openArch()', 'חזרה');
+  if (!arch) return back + '<div class="card"><h1>ארכיון</h1><p>טוען...</p></div>';
+  if (!arch.length) return back + '<div class="card none"><h1>הארכיון ריק</h1><p>כל אירוע שייסגר יעבור לכאן לבד.</p></div>';
+  return back + '<div class="card"><h1>ארכיון אירועים</h1><input id="aq" type="search" aria-label="חיפוש בארכיון" placeholder="חיפוש: תאריך, עיר, סוג, מפקד" oninput="archFind()"><p class="status" id="an"></p></div>' +
     arch.map(function (e) {
       return '<div class="card" data-arch="' + esc([e.opened, e.title, e.region, e.address, e.commander, who(e)].join(' ')) + '"><b style="font-size:19px">' + esc(e.title) + (who(e) ? ', ' + esc(who(e)) : '') + '</b>' +
         '<div>מרחב ' + esc(e.region) + ', ' + esc(e.address) + '</div><div class="muted">' + esc(e.opened) + ' · הגיעו ' + e.came + ' · דו״חות אישיים ' + e.personal + '</div>' +
@@ -1708,7 +1746,7 @@ function archView() {
     }).join('');
 }
 function archEvent(e) {
-  var back = '<button class="light" style="margin:0 0 14px" onclick="closeOne()">חזרה לארכיון</button>';
+  var back = backBar('closeOne()', 'חזרה');
   if (!e.people) return back + '<div class="card"><p>טוען...</p></div>';
   function line(name, v) { return v ? '<p>' + name + ': <b>' + esc(v) + '</b></p>' : ''; }
   var h = back + '<div class="card"><h1>' + esc(e.title) + (who(e) ? ', ' + esc(who(e)) : '') + '</h1><p>מרחב ' + esc(e.region) + ', ' + esc(e.address) + '</p>' +
@@ -1743,21 +1781,24 @@ function admRender(s) {
     show(settings(s)); return;
   }
   if (view === 'arch') {
-    if (s.owner) { show(evTabs(s) + nav(s, 0) + archView() + foot); return; }
+    if (s.arch) { show(evTabs(s) + nav(s, 0) + archView() + foot); return; }
     view = 'manage';
   }
   if (current) showLast = false;
   if (!current && showLast && s.last) {
-    show(evTabs(s) + '<div class="card"><h1>דו״ח סיום האירוע</h1>' +
+    show(evTabs(s) + backBar('leaveNew()', 'חזרה') + '<div class="card"><h1>דו״ח סיום האירוע</h1>' +
     '<label for="rpt_' + esc(s.last.id) + '">אפשר לתקן לפני השליחה</label><textarea id="rpt_' + esc(s.last.id) + '" rows="14">' + esc(s.last.text) + '</textarea>' +
     '<a class="btn green" href="https://wa.me/" onclick="waReport(this,\'' + esc(s.last.id) + '\')">שליחה לקבוצת המפקדים</a>' +
     '<p class="muted">בוואטסאפ בוחרים את הקבוצה ולוחצים שליחה.</p>' +
-    '</div>' + allReports(s.last, s.last.personal, s.last.arrived) + photosCard(s) +
-      '<button onclick="goEv(\'new\')">מעבר להקפצה חדשה</button>');
+    '</div>' + allReports(s.last, s.last.personal, s.last.arrived) + photosCard(s));
+    return;
+  }
+  if (!current && ev !== 'new') {
+    show(evTabs(s) + nav(s, 0) + '<div class="card none"><h1>אין אירוע פתוח</h1><p>לפתיחת אירוע לוחצים על "הקפצה חדשה".</p></div>' + foot);
     return;
   }
   if (!current) {
-    show(evTabs(s) + nav(s, 0) + form(s) + '<p class="muted">מתנדבים ברשימה: ' + s.total + '</p>' + foot);
+    show(evTabs(s) + nav(s, 0) + backBar('leaveNew()', 'חזרה') + form(s) + '<p class="muted">מתנדבים ברשימה: ' + s.total + '</p>' + foot);
     return;
   }
   var m = current;
