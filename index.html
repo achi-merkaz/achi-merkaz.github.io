@@ -244,7 +244,7 @@ Object.defineProperty(google.script, 'run', { get: function () {
   window.addEventListener('appinstalled', function () { box.hidden = true; });
 })();
 var VERSION = '37.4';
-document.getElementById('ver').textContent = 'v' + VERSION;
+document.getElementById('ver').textContent = 'v' + VERSION + '.1';
 document.getElementById('ver').onclick = function () { if (active !== 'adm' && load('mode') !== 'ext') goAdm(); }; // במסך של גורם חוץ הלחיצה לא עושה כלום. // כניסת מפקד גם ממכשיר שכבר מחובר כמתנדב
 var Q = new URLSearchParams(location.search), LINK_EV = /^[0-9a-f]{8}$/.test(Q.get('e') || '') ? Q.get('e') : Q.get('c') === '1' ? 'cmd' : '';
 // פתיחה מהקישור של אירוע מסוים, ואז הכתובת חוזרת להיות הרגילה
@@ -1633,7 +1633,9 @@ function takeFeed(events) {
 function watch(s) { if (!still) takeFeed(s.events); drawNews(); }
 function drawNews() {
   var box = document.getElementById('news'), adm = active === 'adm';
-  var mute = !unlocked && (adm ? ringKind() : active === 'vol');
+  if (unlocked && !load('heard')) save('heard', '1');
+  // הדפדפן מפעיל צליל רק אחרי נגיעה במסך. כל נגיעה מספיקה, ולכן התזכורת מופיעה רק עד הפעם הראשונה במכשיר
+  var mute = !unlocked && !load('heard') && (adm ? ringKind() : active === 'vol');
   box.hidden = !active || !(news.length || mute);
   var pop = active === 'vol' && news.length > 0;
   box.className = pop ? 'pop' : 'toast'; shade();
@@ -1879,6 +1881,9 @@ function admRender(s) {
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), inApp = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   var key = '', keyBusy = false, busyNow = false, last = '', note = '', said = '', okAt = 0;
   if (can) navigator.serviceWorker.register('sw.js').catch(function () {});
+  // באייפון ההרשאה מדווחת לפעמים כ"לא נקבעה" אחרי רענון, גם כשכבר אושרה. אם המכשיר רשום, לא שואלים שוב
+  var known = null;
+  if (can) { navigator.serviceWorker.getRegistration().then(function (r) { return r ? r.pushManager.getSubscription() : null; }).then(function (x) { known = !!x; }, function () { known = false; }); setTimeout(function () { if (known === null) known = false; }, 4000); }
   if (can) navigator.serviceWorker.addEventListener('message', function (e) {
     if (e.data && e.data.open !== undefined) goTo(e.data.open, e.data.role, e.data.part);
   });
@@ -1946,7 +1951,8 @@ function admRender(s) {
   };
   function draw() {
     var on = roles().length > 0, p = can ? Notification.permission : '', big = '', small = '';
-    if (on && can && !(ios && !inApp)) {
+    if (p === 'default' && known) p = 'granted';
+    if (on && can && !(ios && !inApp) && !(p === 'default' && known === null)) {
       if (p === 'default') { getKey(); big = '<p><b>לקבל התראה כשנפתח אירוע</b></p><p>גם כשהדף סגור והטלפון נעול. ' + (load('adm') ? 'למפקדים מופיע שם המתנדב והדיווח שלו, בלי כתובת.' : 'ההתראה לא מציגה כתובת או פרטים.') + '</p>' + (key ? '<button onclick="notifOn()">הפעלת התראות</button>' : '<p class="muted">טוען...</p>'); }
       else if (p === 'denied') small = 'ההתראות חסומות. צריך לאשר אותן בהגדרות הטלפון, תחת ' + (ios ? '"הקפצה"' : 'הדפדפן או "הקפצה"') + '.';
       else { getKey(); sync(); small = said || note || (synced() ? 'ההתראות פעילות. <a href="#" target="_self" onclick="notifTest();return false">בדיקה</a>' : 'רושם את המכשיר להתראות...'); }
