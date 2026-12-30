@@ -16,9 +16,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; background: #eef1f4; color: #14202b; font: 17px/1.5 Arial, sans-serif; }
-  header { background: #fff; color: #0b1a6b; border-bottom: 4px solid #eda832; padding: 12px 16px; display: flex; gap: 12px; align-items: center; justify-content: center; }
-  header img { height: 92px; width: auto; } header b { display: block; font: 900 25px/1.2 Heebo, Arial, sans-serif; }
+  body { margin: 0; background: #dfeaf6; color: #14202b; font: 17px/1.5 Arial, sans-serif; }
+  body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: radial-gradient(90% 45% at 100% 12%, rgba(255,255,255,.75), transparent 70%), linear-gradient(175deg, #c9def4 0%, #dfebf8 42%, #f0eee6 74%, #fbe9c4 100%); }
+  header { background: linear-gradient(180deg, #ffffff 0%, #e8f1fb 100%); color: #0b1a6b; border-bottom: 4px solid #eda832; padding: 12px 16px; display: flex; gap: 12px; align-items: center; justify-content: center; }
+  header img { height: 92px; width: auto; mix-blend-mode: multiply; } header b { display: block; font: 900 25px/1.2 Heebo, Arial, sans-serif; }
   .btn svg { width: 22px; height: 22px; vertical-align: -4px; margin-left: 8px; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
   button.stat { background: #fff; border-radius: 14px; border: 2px solid transparent; border-right: 6px solid; padding: 12px 6px; margin: 0; }
@@ -149,7 +150,7 @@
   .menu button { display: flex; justify-content: space-between; align-items: center; text-align: right; margin: 0 0 10px; } .menu button::after { content: '‹'; font-size: 22px; line-height: 1; }
   .switch button { white-space: nowrap; } @media (max-width: 385px) { .topbar { gap: 6px; } .topbar .switch button { font-size: 13.5px; padding-left: 4px; padding-right: 4px; } .topbar > button { padding: 7px 9px; font-size: 13px; } .topbar > button.gear { width: 40px; } }
 
-  .backbar { position: sticky; top: 0; z-index: 6; margin: 0 -4px 10px; padding: 6px 4px; background: #eef1f4; } .backbar button { width: auto; margin: 0; padding: 9px 18px; font-size: 15px; } @supports (padding: env(safe-area-inset-top)) { .backbar { padding-top: calc(6px + env(safe-area-inset-top)); } }
+  .backbar { position: sticky; top: 0; z-index: 6; margin: 0 -4px 10px; padding: 6px 4px; pointer-events: none; } .backbar button.light { pointer-events: auto; background: #fff; color: #17456e; border: 1px solid #b9cbdd; box-shadow: 0 2px 8px rgba(15,47,82,.18); } .backbar button { width: auto; margin: 0; padding: 9px 18px; font-size: 15px; } @supports (padding: env(safe-area-inset-top)) { .backbar { padding-top: calc(6px + env(safe-area-inset-top)); } }
   .mini { border-top: 1px solid #dbe1e6; padding: 6px 0; } .mini .ln { display: flex; gap: 6px; align-items: center; } .mini .pname { flex: 1; min-width: 0; line-height: 1.3; } .mini .pname > div { font-size: 15.5px; line-height: 1.25; } .mini .pname small { font-size: 12.5px; color: #55636f; } .mini .pname span { display: block; font-size: 12.5px; color: #55636f; }
   .mini .ln > .btn, .mini .ln > button { flex: none; width: auto; margin: 0; padding: 6px 9px; font-size: 13.5px; border-radius: 9px; } .mini.open { background: #f3f7fa; margin: 0 -8px; padding: 7px 8px 10px; border-radius: 10px; } .mini .more label { margin-top: 8px; }
   .topbar > button[aria-pressed=true] { background: #17456e; color: #fff; }
@@ -162,7 +163,11 @@
   .duo.main i { position: absolute; top: -8px; left: -5px; margin: 0; } .duo.main button { white-space: nowrap; } @media (max-width: 385px) { .duo.main { gap: 6px; } .duo.main button { font-size: 14px; padding: 9px 3px; } }
   .swipe { position: relative; margin-bottom: 14px; border-radius: 12px; overflow: hidden; } .swipe[hidden] { display: none; } .swipe .card { position: relative; margin: 0; touch-action: pan-y; transition: transform .2s ease-out; } .swipe.drag .card { transition: none; } .swipe.drag, .swipe.drag * { user-select: none; -webkit-user-select: none; }
   .swipe .del { position: absolute; top: 0; bottom: 0; left: 0; width: 96px; margin: 0; border-radius: 0; background: #c62828; color: #fff; visibility: hidden; } .swipe.r .del { left: auto; right: 0; } .swipe.show .del { visibility: visible; }
-  .post .text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; line-height: 1.45; margin: 6px 0; } .post.new { border-right: 5px solid #a82a2a; }
+  .post .text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; line-height: 1.45; margin: 6px 0; } .post { border-right: 6px solid #3b9ad9; background: #e0f1fd; } .post .lv { background: #3b9ad9; color: #06263b; }
+  .post.l1 { border-color: #d99a00; background: #fff3cf; } .post.l1 .lv { background: #f2bd3a; color: #3b2a00; } .post.l2 { border-color: #c62828; background: #fde2e0; } .post.l2 .lv { background: #c62828; color: #fff; } .post.l3 { border-color: #2f8f4e; background: #e2f5e5; } .post.l3 .lv { background: #2f8f4e; color: #fff; }
+  .post .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .post button.light { background: rgba(255,255,255,.8); }
+  .stars { text-align: center; background: linear-gradient(160deg, #17456e 0%, #0f2f52 100%); color: #fff; border: 2px solid #eda832; box-shadow: 0 4px 16px rgba(15,47,82,.25); } .stars h1 { color: #ffd479; margin: 0 0 12px; font-size: 22px; }
+  .stars .two { display: flex; gap: 10px; } .stars .two div { flex: 1; min-width: 0; background: rgba(255,255,255,.1); border: 1px solid rgba(255,212,121,.5); border-radius: 12px; padding: 12px 6px; } .stars .cup { display: block; font-size: 32px; line-height: 1.2; } .stars b { display: block; font-size: 18px; line-height: 1.3; overflow-wrap: anywhere; } .stars small { color: #dbe8f5; font-size: 14px; }
   #askbox { position: fixed; top: 28%; left: 16px; right: 16px; max-width: 440px; margin: 0 auto; z-index: 30; background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,.35); text-align: center; } #askbox p { margin: 0 0 6px; font-size: 18px; font-weight: bold; }
   #news.toast { animation: drop .25s ease-out; } @keyframes drop { from { transform: translateY(-24px); opacity: 0; } }
   .switch i { font-style: normal; margin-right: 6px; background: #b3261e; color: #fff; border-radius: 99px; min-width: 21px; padding: 0 6px; font-size: 13px; line-height: 21px; font-weight: 700; display: inline-block; text-align: center; }
@@ -247,7 +252,7 @@ Object.defineProperty(google.script, 'run', { get: function () {
   });
   window.addEventListener('appinstalled', function () { box.hidden = true; });
 })();
-var VERSION = '2.6';
+var VERSION = '2.7';
 document.getElementById('ver').textContent = 'v' + VERSION;
 document.getElementById('ver').onclick = function () { if (active !== 'adm' && load('mode') !== 'ext') goAdm(); }; // במסך של גורם חוץ הלחיצה לא עושה כלום. // כניסת מפקד גם ממכשיר שכבר מחובר כמתנדב
 var Q = new URLSearchParams(location.search), LINK_EV = /^[0-9a-f]{8}$/.test(Q.get('e') || '') ? Q.get('e') : Q.get('c') === '1' ? 'cmd' : '';
@@ -303,7 +308,7 @@ function show(html, withBanner) {
     var e = document.getElementById(id);
     if (e && !e.hasAttribute('data-live')) { e.value = kept[id]; if (id === active) e.focus(); }
   });
-  search(); typeBox(); cityNote(); archFind(); mountFleet();
+  search(); typeBox(); cityNote(); archFind(); swipeKeep(); mountFleet();
 }
 function error(msg) {
   errBox.textContent = msg; errBox.hidden = !msg;
@@ -529,7 +534,7 @@ function tab(on, click, top, sub, badge, st, stop) {
 function evTabs(s) {
   // הקפצה חדשה, ולידה הארכיון למי שמורשה
   var top = switcher('adm', '', true) + '<div class="duo main"><button class="new" aria-pressed="' + (view !== 'arch' && view !== 'board' && !s.mission && ev === 'new') + '" onclick="tapNew()">הקפצה חדשה</button>' +
-    (s.arch ? '<button aria-pressed="' + (view === 'arch') + '" onclick="openArch()">ארכיון</button>' : '') + boardBtn(s, view === 'board') + '</div>';
+    boardBtn(s, view === 'board') + (s.arch ? '<button aria-pressed="' + (view === 'arch') + '" onclick="openArch()">ארכיון</button>' : '') + '</div>';
   if (!s.events.length) return top;
   return top + '<div class="tabs" role="tablist" aria-label="אירועים פתוחים">' + s.events.map(function (e) {
     return tab(s.mission && s.mission.id === e.id, "goEv('" + esc(e.id) + "')", e.address, e.title, eventNew(e), null, e.stopped);
@@ -941,7 +946,7 @@ function setVolTab(t) { volTab = t; volRender(vstate); }
 function volRender(s) {
   vstate = shownOf.vol = s;
   if (s.mission) cache[s.mission.id] = s;
-  var h = switcher(s.cmd || load('adm') ? 'vol' : '', '<button onclick="openMine()">האירועים שלי</button>') + '<div class="me"><b>' + esc(s.name) + '</b><span>תעודה ' + esc(s.pass) + '</span></div><div class="duo main">' + boardBtn(s, boardOn) + '</div>';
+  var h = '<div class="me"><b>' + esc(s.name) + '</b><span>תעודה ' + esc(s.pass) + '</span></div>' + (s.cmd || load('adm') ? switcher('vol') : '') + '<div class="duo main"><button onclick="openMine()">האירועים שלי</button>' + boardBtn(s, boardOn) + '</div>';
   var m = s.mission, r = s.report;
   watchVol(s.events);
   if (boardOn) { geoMsg = ''; show(h + boardView(s)); return; }
@@ -1413,7 +1418,7 @@ function openSet() { var open = view === 'staff' || view === 'mycode'; setTab = 
 function openPart(t) { setTab = t; if (t === 'who') { whoList = null; whoLoad('alertList'); } error(''); setView(t === 'mycode' ? 'mycode' : 'staff'); window.scrollTo(0, 0); }
 // כפתור חזרה שנשאר למעלה גם כשגוללים
 /* לוח מודעות: המנהל הכללי מפרסם, וכולם קוראים ומאשרים. בלי התראות */
-var boardOn = false, board = null, boardWho = '';
+var boardOn = false, board = null, boardStars = null, boardWho = '', LEVELS = ['רגיל', 'חשוב', 'דחוף', 'חגיגי'];
 function boardBtn(s, on) { return '<button aria-pressed="' + on + '" onclick="openBoard()">לוח מודעות' + (s.board ? '<i>' + s.board + '</i>' : '') + '</button>'; }
 function boardDraw() { if (active === 'adm') admRender(state); else if (active === 'ext') extRender(shownOf.ext); else if (active === 'vol') volRender(vstate); }
 function boardOpen() { return active === 'adm' ? view === 'board' : boardOn; }
@@ -1433,36 +1438,39 @@ function boardLoad() {
 }
 // המספר באדום מתעדכן מיד, גם בעותקים השמורים של שאר האירועים
 function boardSet(x) {
-  board = x;
-  var n = x.filter(function (p) { return !p.read; }).length, s = active === 'adm' ? state : active === 'ext' ? shownOf.ext : vstate;
+  board = x.posts; boardStars = x.stars;
+  var n = board.filter(function (p) { return !p.read; }).length, s = active === 'adm' ? state : active === 'ext' ? shownOf.ext : vstate;
   s.board = n; Object.keys(cache).forEach(function (k) { cache[k].board = n; });
   boardDraw();
 }
 function boardAck(id) { call('boardRead', [active, load(active), id], boardSet); }
-function boardPost() { var t = val('bt'); if (!t) { error('ההודעה ריקה.'); return; } call('boardAdd', [load('adm'), t], function (x) { document.getElementById('bt').value = ''; boardSet(x); }); }
+function boardPost() { var t = val('bt'); if (!t) { error('ההודעה ריקה.'); return; } call('boardAdd', [load('adm'), t, val('bl')], function (x) { document.getElementById('bt').value = ''; document.getElementById('bl').value = LEVELS[0]; boardSet(x); }); }
 function boardDel(id) { ask('למחוק את ההודעה מהלוח? היא תיעלם אצל כולם.', function () { call('boardDelete', [load('adm'), id], boardSet); }); }
 function boardNames(id) { boardWho = boardWho === id ? '' : id; boardDraw(); }
 function boardView(s) {
   var own = active === 'adm' && s.owner, h = backBar('openBoard()', 'חזרה');
-  if (own) h += '<div class="card"><h1>הודעה חדשה ללוח</h1><textarea id="bt" rows="4" maxlength="1500" aria-label="הודעה חדשה" placeholder="ההודעה תופיע למתנדבים, למפקדים ולגורמי החוץ, בלי התראה"></textarea><button class="green" onclick="boardPost()">פרסום בלוח</button></div>';
+  if (own) h += '<div class="card"><h1>הודעה חדשה ללוח</h1><textarea id="bt" rows="4" maxlength="1500" aria-label="הודעה חדשה" placeholder="ההודעה תופיע למתנדבים, למפקדים ולגורמי החוץ, בלי התראה"></textarea><label for="bl">רמת דחיפות</label><select id="bl">' + LEVELS.map(function (l) { return '<option>' + l + '</option>'; }).join('') + '</select><button class="green" onclick="boardPost()">פרסום בלוח</button></div>';
   if (!board) return h + '<div class="card"><p>טוען...</p></div>';
   // הודעה חדשה שפורסמה בזמן שהלוח פתוח
   if (!own && s.board > board.filter(function (p) { return !p.read; }).length) setTimeout(boardLoad, 0);
+  if (boardStars && boardStars.list.length) h += '<div class="card stars"><h1>' + (boardStars.list.length > 1 ? 'מצטייני' : 'מצטיין') + ' חודש ' + esc(boardStars.month) + '</h1><div class="two">' + boardStars.list.map(function (p) { return '<div><span class="cup" aria-hidden="true">🏆</span><b>' + esc(p.name) + '</b><small>' + (p.count === 1 ? 'אירוע אחד' : p.count + ' אירועים') + '</small></div>'; }).join('') + '</div></div>';
   if (!board.length) return h + '<div class="card none"><h1>אין הודעות בלוח</h1></div>';
   function names(title, list, more) { return '<p class="status" style="margin-top:12px">' + title + ' (' + list.length + ')</p>' + list.map(function (p) { return '<div class="mini"><b>' + esc(p.name) + '</b> <small class="muted">' + esc(p.info + more(p)) + '</small></div>'; }).join(''); }
   return h + board.map(function (p) {
-    return '<div class="card post' + (p.read ? '' : ' new') + '"><div class="muted">' + esc(p.time) + '</div><div class="text">' + esc(p.text) + '</div>' +
+    return '<div class="card post l' + LEVELS.indexOf(p.level) + '"><div class="top"><span class="pill lv">' + esc(p.level) + '</span><span class="muted">' + esc(p.time) + '</span></div><div class="text">' + esc(p.text) + '</div>' +
       (own ? '<p class="status">קראו ' + p.yes.length + ' מתוך ' + (p.yes.length + p.no.length) + '</p><div class="row"><button class="light" onclick="boardNames(\'' + esc(p.id) + '\')">' + (boardWho === p.id ? 'סגירת הרשימה' : 'מי קרא ומי לא') + '</button><button class="stop" onclick="boardDel(\'' + esc(p.id) + '\')">מחיקה</button></div>' +
         (boardWho === p.id ? names('לא קראו', p.no, function (x) { return x.on ? '' : ' · לא מחובר לאפליקציה'; }) + names('קראו', p.yes, function (x) { return ' · ' + x.time; }) : '')
       : p.read === '-' ? '' : p.read ? '<p class="muted">' + ticks(true) + ' אישרת קריאה ' + esc(p.read) + '</p>' : '<button onclick="boardAck(\'' + esc(p.id) + '\')">קראתי</button>') + '</div>';
   }).join('') + (own ? '<button class="light" onclick="boardLoad()">רענון</button>' : '');
 }
 /* מחיקה מהארכיון בהחלקה, למנהל הכללי בלבד */
-var drag = null, swiped = false;
+var drag = null, swiped = false, swipeId = '', swipeX = 0;
 function swipeSet(w, x) {
   if (x) w.classList.toggle('r', x < 0);
-  w.classList.toggle('show', !!x); w._x = x; w.querySelector('.card').style.transform = x ? 'translateX(' + x + 'px)' : '';
+  w.classList.toggle('show', !!x); w._x = x; if (x) { swipeId = w.getAttribute('data-id'); swipeX = x; } else if (swipeId === w.getAttribute('data-id')) swipeId = ''; w.querySelector('.card').style.transform = x ? 'translateX(' + x + 'px)' : '';
 }
+// המסך התרענן באמצע: האירוע שהוחלק נשאר פתוח
+function swipeKeep() { var x = swipeX < 0 ? -96 : 96, w = swipeId && app.querySelector('.swipe[data-id="' + swipeId + '"]'); if (w) { if (drag) drag = null; swipeSet(w, x); } else swipeId = ''; }
 function swipeClose(but) { app.querySelectorAll('.swipe.show').forEach(function (w) { if (w !== but) swipeSet(w, 0); }); }
 document.addEventListener('pointerdown', function (e) {
   var c = e.target.closest && e.target.closest('.swipe .card'); swiped = false;
@@ -1989,7 +1997,7 @@ function archView() {
   return back + '<div class="card"><h1>ארכיון אירועים</h1><input id="aq" type="search" aria-label="חיפוש בארכיון" placeholder="חיפוש: תאריך, עיר, סוג, מפקד" oninput="archFind()"><p class="status" id="an"></p>' + (state.owner ? '<p class="muted">למחיקה: מחליקים את האירוע הצידה.</p>' : '') + '</div>' +
     arch.map(function (e) {
       var find = ' data-arch="' + esc([e.opened, e.title, e.region, e.address, e.commander, who(e)].join(' ')) + '"', own = state.owner;
-      return (own ? '<div class="swipe"' + find + '><button class="del" onclick="archDel(\'' + esc(e.id) + '\')">מחיקה</button><div class="card">' : '<div class="card"' + find + '>') + '<b style="font-size:19px">' + esc(e.title) + (who(e) ? ', ' + esc(who(e)) : '') + '</b>' +
+      return (own ? '<div class="swipe"' + find + ' data-id="' + esc(e.id) + '"><button class="del" onclick="archDel(\'' + esc(e.id) + '\')">מחיקה</button><div class="card">' : '<div class="card"' + find + '>') + '<b style="font-size:19px">' + esc(e.title) + (who(e) ? ', ' + esc(who(e)) : '') + '</b>' +
         '<div>מרחב ' + esc(e.region) + ', ' + esc(e.address) + '</div><div class="muted">' + esc(e.opened) + ' · הגיעו ' + e.came + ' · דו״חות אישיים ' + e.personal + '</div>' +
         '<button class="light" onclick="openOne(\'' + esc(e.id) + '\')">פתיחת האירוע</button></div>' + (own ? '</div>' : '');
     }).join('');
