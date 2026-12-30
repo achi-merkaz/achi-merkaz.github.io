@@ -148,7 +148,7 @@
   .topbar > button.gear { padding: 0; width: 46px; position: relative; } .gear i, .menu i { min-width: 21px; padding: 1px 6px; border-radius: 99px; background: #a82a2a; color: #fff; font: bold 13px/19px Arial, sans-serif; text-align: center; } .gear i { position: absolute; top: -7px; left: -7px; } .menu i { margin-right: 8px; } .gear svg { display: block; width: 24px; height: 24px; margin: 0 auto; }
   .menu button { display: flex; justify-content: space-between; align-items: center; text-align: right; margin: 0 0 10px; } .menu button::after { content: '‹'; font-size: 22px; line-height: 1; }
   .switch button { white-space: nowrap; } @media (max-width: 385px) { .topbar { gap: 6px; } .topbar .switch button { font-size: 13.5px; padding-left: 4px; padding-right: 4px; } .topbar > button { padding: 7px 9px; font-size: 13px; } .topbar > button.gear { width: 40px; } }
-  .duo.main button.new { background: #1c7442; color: #fff; border-color: #1c7442; font-weight: bold; } .duo.main button.new[aria-pressed=true] { background: #12522e; border-color: #12522e; }
+
   .backbar { position: sticky; top: 0; z-index: 6; margin: 0 -4px 10px; padding: 6px 4px; background: #eef1f4; } .backbar button { width: auto; margin: 0; padding: 9px 18px; font-size: 15px; } @supports (padding: env(safe-area-inset-top)) { .backbar { padding-top: calc(6px + env(safe-area-inset-top)); } }
   .mini { border-top: 1px solid #dbe1e6; padding: 6px 0; } .mini .ln { display: flex; gap: 6px; align-items: center; } .mini .pname { flex: 1; min-width: 0; line-height: 1.3; } .mini .pname > div { font-size: 15.5px; line-height: 1.25; } .mini .pname small { font-size: 12.5px; color: #55636f; } .mini .pname span { display: block; font-size: 12.5px; color: #55636f; }
   .mini .ln > .btn, .mini .ln > button { flex: none; width: auto; margin: 0; padding: 6px 9px; font-size: 13.5px; border-radius: 9px; } .mini.open { background: #f3f7fa; margin: 0 -8px; padding: 7px 8px 10px; border-radius: 10px; } .mini .more label { margin-top: 8px; }
@@ -168,7 +168,7 @@
   footer { max-width: 520px; margin: 0 auto; padding: 4px 16px 26px; text-align: center; color: #536270; font-size: 14px; }
   [hidden] { display: none !important; }
   @supports (padding: env(safe-area-inset-top)) { header { padding-top: calc(12px + env(safe-area-inset-top)); } footer { padding-bottom: calc(12px + env(safe-area-inset-bottom)); } }
-  #nstat { text-align: center; font-size: 14px; color: #4a5a68; margin: 4px 16px; } .side { max-width: 520px; width: calc(100% - 32px); margin: 14px auto; padding: 14px 16px; background: #fff; border-radius: 14px; text-align: center; } .side p { margin: 0 0 8px; }
+  #notif.alarm { border-inline-start: 6px solid #a82a2a; background: #fff1f0; } #nhelp { font-size: 15px; } #nhelp ol { margin: 6px 0; padding-inline-start: 20px; } #nstat { text-align: center; font-size: 14px; color: #4a5a68; margin: 4px 16px; } .side { max-width: 520px; width: calc(100% - 32px); margin: 14px auto; padding: 14px 16px; background: #fff; border-radius: 14px; text-align: center; } .side p { margin: 0 0 8px; }
 </style>
 </head>
 <body>
@@ -243,8 +243,8 @@ Object.defineProperty(google.script, 'run', { get: function () {
   });
   window.addEventListener('appinstalled', function () { box.hidden = true; });
 })();
-var VERSION = '37.4';
-document.getElementById('ver').textContent = 'v' + VERSION + '.1';
+var VERSION = '2.4';
+document.getElementById('ver').textContent = 'v' + VERSION;
 document.getElementById('ver').onclick = function () { if (active !== 'adm' && load('mode') !== 'ext') goAdm(); }; // במסך של גורם חוץ הלחיצה לא עושה כלום. // כניסת מפקד גם ממכשיר שכבר מחובר כמתנדב
 var Q = new URLSearchParams(location.search), LINK_EV = /^[0-9a-f]{8}$/.test(Q.get('e') || '') ? Q.get('e') : Q.get('c') === '1' ? 'cmd' : '';
 // פתיחה מהקישור של אירוע מסוים, ואז הכתובת חוזרת להיות הרגילה
@@ -299,7 +299,7 @@ function show(html, withBanner) {
     var e = document.getElementById(id);
     if (e && !e.hasAttribute('data-live')) { e.value = kept[id]; if (id === active) e.focus(); }
   });
-  search(); typeBox(); archFind(); devFind(); mountFleet();
+  search(); typeBox(); archFind(); mountFleet();
 }
 function error(msg) {
   errBox.textContent = msg; errBox.hidden = !msg;
@@ -357,7 +357,11 @@ var lost = 0, revived = {}, busyAt = 0, callNo = 0, hidAt = 0, renew = false;
 function revive(k) { var o = load(k + '_old'); if (o && !load(k)) { save(k, o); revived[k] = true; lost = 2; } }
 function fail(e) {
   var m = String(e && e.message || e).replace(/^(Error|Exception):\s*/, '');
-  if (m.indexOf('ממכשיר אחר, ולכן') >= 0 && active) { // המשתמש נפתח במכשיר אחר: מתנתקים כאן מיד
+  if (m.indexOf('ממתין לאישור שלו') >= 0) {
+    if (document.getElementById('ph')) save('wait', JSON.stringify([val('ph'), val('ps')]));
+    if (waiting()) { waitScreen(); return; }
+  } else if (waiting() && /לא תואמים|לא פעילה|נעולה|ננעלה/.test(m)) { save('wait', ''); loginScreen(); }
+  if (/ממכשיר אחר, ולכן|נותק על ידי המנהל/.test(m) && active) { // המשתמש נפתח במכשיר אחר: מתנתקים כאן מיד
     var k = active; lost = 0; save(k, ''); save(k + '_old', ''); save('push_' + k, ''); delete warm[k]; cache = {};
     if (k === 'adm') adminLoginScreen(); else if (k === 'ext') extLoginScreen(); else loginScreen();
     error(m); sticky = true; return;
@@ -520,13 +524,15 @@ function tab(on, click, top, sub, badge, st, stop) {
 }
 function evTabs(s) {
   // הקפצה חדשה, ולידה הארכיון למי שמורשה
-  var top = switcher('adm', '', true) + '<div class="duo main"><button class="new" aria-pressed="' + (view !== 'arch' && !s.mission && ev === 'new') + '" onclick="goEv(\'new\')">הקפצה חדשה</button>' +
+  var top = switcher('adm', '', true) + '<div class="duo main"><button class="new" aria-pressed="' + (view !== 'arch' && !s.mission && ev === 'new') + '" onclick="tapNew()">הקפצה חדשה</button>' +
     (s.arch ? '<button aria-pressed="' + (view === 'arch') + '" onclick="openArch()">ארכיון</button>' : '') + '</div>';
   if (!s.events.length) return top;
   return top + '<div class="tabs" role="tablist" aria-label="אירועים פתוחים">' + s.events.map(function (e) {
     return tab(s.mission && s.mission.id === e.id, "goEv('" + esc(e.id) + "')", e.address, e.title, eventNew(e), null, e.stopped);
   }).join('') + '</div>';
 }
+// לחיצה שנייה על הקפצה חדשה סוגרת את הטופס וחוזרת
+function tapNew() { if (busy) return; if (view !== 'arch' && !current && ev === 'new') { leaveNew(); window.scrollTo(0, 0); } else goEv('new'); }
 function goEv(id) {
   if (busy) return;
   if (id !== ev) editing = false;
@@ -658,16 +664,34 @@ function switcher(on, extra, gear) {
 
 /* ----- מתנדב ----- */
 function loginScreen() {
+  if (waiting()) return waitScreen();
   stopPoll(); active = ''; news = []; drawNews();
-  show(iosCard() + '<div class="card"><h1>הזדהות</h1><p class="muted">הכניסה היא ממכשיר אחד בלבד. מי שהחליף טלפון פונה למנהל הכללי לשחרור.</p>' +
+  show(iosCard() + '<div class="card"><h1>הזדהות</h1><p class="muted">הכניסה היא ממכשיר אחד בלבד. בפעם הראשונה בכל טלפון, המנהל הכללי מאשר את הכניסה.</p>' +
     '<label for="ph">טלפון</label><input id="ph" type="tel" autocomplete="tel">' +
     '<label for="ps">מספר תעודת מעבר</label><input id="ps" inputmode="numeric" placeholder="לדוגמה: 7 או 0007">' +
     '<button onclick="doLogin()">כניסה</button></div>' +
     '<button class="light" onclick="goAdm()">כניסת מפקד</button><button class="light" onclick="goExt()">כניסת גורם חוץ</button>');
 }
-function doLogin() {
-  enter(function () { call('login', [val('ph'), val('ps'), devId()], function (t) { save('vol', t); volStart(); }); });
+function osMark() { return /iPhone|iPad/.test(navigator.userAgent) ? 'i' : /Android/.test(navigator.userAgent) ? 'a' : ''; }
+function doLogin() { enter(function () { sendLogin(val('ph'), val('ps')); }); }
+function sendLogin(ph, ps) { call('login', [ph, ps, devId(), osMark()], function (t) { save('wait', ''); save('vol', t); volStart(); }); }
+// ממתין לאישור המנהל. בודק לבד כל 10 שניות, ונכנס ברגע שאושר
+var waitTimer = 0;
+function waiting() { try { return JSON.parse(load('wait') || 'null'); } catch (e) { return null; } }
+function waitScreen() {
+  stopPoll(); active = ''; news = []; drawNews();
+  show('<div class="card" id="waitc"><h1>ממתין לאישור</h1><p>הבקשה שלך נשלחה למנהל הכללי. ברגע שהוא יאשר, האפליקציה תיפתח כאן לבד.</p><p class="muted">אפשר לסגור ולחזור אחר כך. לא צריך להזדהות שוב.</p>' +
+    '<button onclick="retryLogin()">בדיקה עכשיו</button></div><button class="light" onclick="noWait()">חזרה להזדהות</button>');
+  clearTimeout(waitTimer); waitTimer = setTimeout(waitTick, 10000);
 }
+function waitTick() {
+  if (!document.getElementById('waitc') || !waiting()) return;
+  if (document.hidden || busy) { waitTimer = setTimeout(waitTick, 3000); return; }
+  google.script.run.withSuccessHandler(function (ok) { if (!document.getElementById('waitc')) return; if (ok) retryLogin(); else waitTimer = setTimeout(waitTick, 10000); })
+    .withFailureHandler(function () { waitTimer = setTimeout(waitTick, 15000); }).passOk(devId());
+}
+function retryLogin() { var w = waiting(); if (w) { clearTimeout(waitTimer); waitTimer = setTimeout(waitTick, 15000); sendLogin(w[0], w[1]); } }
+function noWait() { clearTimeout(waitTimer); save('wait', ''); loginScreen(); }
 
 /* ----- גורם חוץ: צפייה בלבד ----- */
 function goExt() { if (wait(goExt)) return; seq++; news = []; save('mode', 'ext'); load('ext') ? extStart() : extLoginScreen(); }
@@ -1005,6 +1029,11 @@ function waReport(a, id) { a.href = 'https://wa.me/?text=' + encodeURIComponent(
 
 // נוסח הודעת ההקפצה לוואטסאפ
 function who(m) { return m.gender || m.age ? (m.gender || 'גיל') + (m.age ? ' ' + m.age : '') : ''; }
+function reachLine(s) {
+  var r = s.reach;
+  if (!r) return '';
+  return '<p class="muted">התראות פעילות אצל ' + r.on + ' מתוך ' + r.all + ' מתנדבים מחוברים.' + (r.on < r.all && s.owner ? ' <a href="#" target="_self" onclick="openPart(\'who\');return false">מי לא מקבל?</a>' : '') + '</p>';
+}
 function callText(m) {
   var info = m.kind === 'לידיעה';
   return ['*זימון ממצודה:*', m.title, who(m), 'מרחב ' + m.region + ' ' + m.address, m.need ? (m.need === '1' ? 'מתנדב אחד' : m.need + ' מתנדבים') : '']
@@ -1323,7 +1352,7 @@ var people = [], current = null;
 // דף ההגדרות, מגלגל השיניים. הניהול מופיע רק אצל המנהל הכללי, ושאר המפקדים רואים את הקוד והצלצול שלהם
 var setTab = '';
 function openSet() { var open = view === 'staff' || view === 'mycode'; setTab = ''; if (!open) error(''); setView(open ? 'manage' : 'staff'); window.scrollTo(0, 0); }
-function openPart(t) { setTab = t; if (t === 'dev') { devList = null; devLoad(); } error(''); setView(t === 'mycode' ? 'mycode' : 'staff'); window.scrollTo(0, 0); }
+function openPart(t) { setTab = t; if (t === 'who') { whoList = null; whoLoad('alertList'); } error(''); setView(t === 'mycode' ? 'mycode' : 'staff'); window.scrollTo(0, 0); }
 // כפתור חזרה שנשאר למעלה גם כשגוללים
 function backBar(click, name) { return '<div class="backbar"><button class="light" onclick="' + click + '">' + name + '</button></div>'; }
 function settings(s) {
@@ -1332,9 +1361,10 @@ function settings(s) {
   if (s.owner && setTab === 'staff') return top + back + staffView(s);
   if (s.owner && setTab === 'ext') return top + back + externalsView(s);
   if (s.owner && setTab === 'link') return top + back + linkCard(s);
+  if (s.owner && setTab === 'who') return top + back + whoView();
   if (s.owner && setTab === 'dev') return top + back + devView(s);
   function b(t, name) { return '<button class="light" onclick="openPart(\'' + t + '\')">' + name + '</button>'; }
-  return top + backBar('openSet()', 'חזרה') + '<div class="card menu"><h1>הגדרות</h1>' + b('mycode', 'הקוד האישי שלי') + (s.owner ? b('staff', 'מפקדים וקודים') + b('ext', 'גורמי חוץ') + b('dev', 'שחרור מכשירים' + (s.asks.length ? '<i>' + s.asks.length + '</i>' : '')) : '') + b('ring', 'צלצול') + '</div>';
+  return top + backBar('openSet()', 'חזרה') + '<div class="card menu"><h1>הגדרות</h1>' + b('mycode', 'הקוד האישי שלי') + (s.owner ? b('staff', 'מפקדים וקודים') + b('ext', 'גורמי חוץ') + b('who', 'מי מקבל התראות') + b('dev', 'בקשות כניסה' + (s.asks.length ? '<i>' + s.asks.length + '</i>' : '')) : '') + b('ring', 'צלצול') + '</div>';
 }
 // שורה קצרה לכל אדם. "ניהול" פותח את שאר הפעולות שלו, אחד בכל פעם
 var openRow = '';
@@ -1345,31 +1375,66 @@ function mini(k, name, role, code, note, link, more) {
     '<button class="light" aria-expanded="' + (openRow === k) + '" onclick="rowOpen(\'' + k + '\')">' + (openRow === k ? 'סגירה' : 'ניהול') + '</button></div>' + (openRow === k ? '<div class="more">' + more + '</div>' : '') + '</div>';
 }
 /* שחרור מכשירים: בקשות של מי שנחסם, וחיפוש של כל מתנדב מחובר */
-var devList = null;
-function devLoad() { google.script.run.withSuccessHandler(function (x) { devList = x; if (setTab === 'dev' && view === 'staff' && active === 'adm') admRender(state); }).withFailureHandler(function (e) { fail(e); }).deviceList(load('adm')); }
-function devRow(name, info, click, no) {
-  return '<div class="mini" data-dev="' + esc(name + ' ' + info) + '"><div class="ln"><div class="pname"><div><b>' + esc(name) + '</b> <small>' + esc(info) + '</small></div></div>' + (no || '') + '<button class="green" onclick="' + click + '">שחרור</button></div></div>';
+function devRow(name, info, buttons) {
+  return '<div class="mini" data-dev="' + esc(name + ' ' + info) + '"><div class="pname"><div><b>' + esc(name) + '</b> <small>' + esc(info) + '</small></div></div><div class="row" style="margin-top:8px">' + buttons + '</div></div>';
 }
 function devView(s) {
-  return '<div class="card"><h1>בקשות לשחרור</h1>' + (s.asks.length ? '<p class="muted">מי שניסה להיכנס ממכשיר נוסף ונחסם. לפני שמשחררים, כדאי לוודא איתו בטלפון שזה באמת הוא.</p>' : '<p>אין בקשות.</p>') + s.asks.map(function (a, i) {
-      return devRow(a.name, a.info + ' · ' + a.time, 'freeAsk(' + i + ',\'free\')', '<button class="light" onclick="freeAsk(' + i + ',\'ignore\')">התעלמות</button>');
-    }).join('') + '</div><div class="card"><h1>שחרור מתנדב</h1><p class="muted">אחרי השחרור המכשיר הקודם מנותק, והמתנדב נכנס מהמכשיר החדש.</p><input id="dq" type="search" aria-label="חיפוש מתנדב" placeholder="חיפוש: שם או מספר תעודה" oninput="devFind()"><p class="status" id="dn"></p>' +
-    (devList ? devList.map(function (x, i) { return devRow(x.name, 'תעודה ' + x.pass, 'freeVol(' + i + ')'); }).join('') : '<p>טוען...</p>') + '</div>';
-}
-function devFind() {
-  var q = document.getElementById('dq');
-  if (!q || !devList) return;
-  var t = q.value.trim(), n = 0;
-  app.querySelectorAll('[data-dev]').forEach(function (e) { if (!q.parentNode.contains(e)) return; e.hidden = !!t && e.getAttribute('data-dev').indexOf(t) < 0; if (!e.hidden) n++; });
-  document.getElementById('dn').textContent = t ? 'נמצאו: ' + n : 'מתנדבים מחוברים: ' + n;
+  function b(t, cls, f) { return '<button class="' + cls + '" onclick="' + f + '">' + t + '</button>'; }
+  return '<div class="card"><h1>בקשות כניסה' + (s.asks.length ? ' (' + s.asks.length + ')' : '') + '</h1>' + (s.asks.length ? '<p class="muted">מכשיר חדש נכנס רק אחרי אישור שלך.</p>' : '<p>אין בקשות.</p>') + s.asks.map(function (a, i) {
+      return devRow(a.name, a.info + ' · ' + a.time, b(/שגויים/.test(a.info) ? 'פתיחת נעילה' : 'אישור', 'green', 'freeAsk(' + i + ',\'free\')') + b('דחייה', 'light', 'freeAsk(' + i + ',\'ignore\')'));
+    }).join('') + '</div>';
 }
 function freeDev(kind, id, name) {
-  ask('לשחרר את המכשיר של ' + name + '? המכשיר שמחובר עכשיו יתנתק, ויהיה אפשר להיכנס ממכשיר חדש.', function () {
-    call('releaseDevice', [load('adm'), kind, id, 'free'], function (s) { admRender(s); if (setTab === 'dev') devLoad(); });
+  ask(kind === 'vol' ? 'לנתק את ' + name + '? כדי להיכנס שוב הוא יצטרך אישור שלך.' : 'לשחרר את המכשיר של ' + name + '? המכשיר שמחובר עכשיו יתנתק, ויהיה אפשר להיכנס ממכשיר חדש.', function () {
+    call('releaseDevice', [load('adm'), kind, id, 'free'], function (s) { admRender(s); });
   });
 }
-function freeAsk(i, what) { var a = state.asks[i]; if (what === 'free') freeDev(a.k, a.id, a.name); else adm('releaseDevice', [a.k, a.id, 'ignore']); }
-function freeVol(i) { freeDev('vol', devList[i].id, devList[i].name); }
+function freeAsk(i, what) {
+  var a = state.asks[i], lock = /שגויים/.test(a.info);
+  if (what === 'ignore') { call('releaseDevice', [load('adm'), a.k, a.id, 'ignore', a.d || ''], admRender); return; }
+  ask(lock ? 'לפתוח את הנעילה של ' + a.name + '?' : 'לאשר כניסה של ' + a.name + ' מהמכשיר הזה?' + (/^כניסה ראשונה/.test(a.info) ? '' : ' אם הוא מחובר במכשיר אחר, המכשיר ההוא יתנתק.'), function () { call('releaseDevice', [load('adm'), a.k, a.id, 'free', a.d || ''], admRender); });
+}
+/* מי מקבל התראות */
+var whoList = null, whoTimer = 0;
+function whoLoad(fn, more) {
+  google.script.run.withSuccessHandler(function (x) {
+    whoList = x;
+    if (setTab !== 'who' || view !== 'staff' || active !== 'adm') return;
+    admRender(state);
+    clearTimeout(whoTimer);
+    if (more) whoTimer = setTimeout(function () { if (setTab === 'who' && view === 'staff' && active === 'adm') whoLoad('alertList', more - 1); }, 5000);
+  }).withFailureHandler(function (e) { fail(e); })[fn](load('adm'));
+}
+function drill() { ask('לשלוח התראת בדיקה לכל המתנדבים? יופיע אצלם: "אין אירוע. רק בודקים שההתראות מגיעות אליך".', function () { whoLoad('alertDrill', 12); }); }
+// ההסבר שנשלח בוואטסאפ למי שחסם או לא הפעיל. הפתיחה עצמה נעשית רק בטלפון שלו
+function whoText(r) {
+  var ios = r.st.charAt(1) === 'i', an = r.st.charAt(1) === 'a', open = 'שלום ' + r.name + ',\n';
+  var fixI = 'באייפון:\n1. נכנסים להגדרות הטלפון.\n2. לוחצים "עדכונים".\n3. בוחרים את אפליקציית ההקפצה.\n4. מפעילים "אפשר עדכונים" ו"צלילים".';
+  var fixA = 'באנדרואיד:\n1. לחיצה ארוכה על סמל אפליקציית ההקפצה.\n2. לוחצים על פרטי האפליקציה (האות i).\n3. נכנסים ל"התראות".\n4. מפעילים את ההתראות.';
+  var end = '\n\nבסוף פותחים את האפליקציה, ומוודאים שלמטה כתוב "ההתראות פעילות".';
+  if (r.s === 'block') return open + 'ההתראות של אפליקציית ההקפצה חסומות אצלך בטלפון, ולכן לא תדע כשנפתח אירוע. כך פותחים אותן:\n\n' + (ios ? fixI : an ? fixA : fixI + '\n\n' + fixA) + end;
+  if (r.st.charAt(0) === 'w') return open + 'נכנסת לאפליקציית ההקפצה מהדפדפן, ושם אין התראות. צריך להוסיף אותה למסך הבית ולהיכנס מהסמל:\nשיתוף, ואז "הוספה למסך הבית".' + end;
+  return open + 'ההתראות של אפליקציית ההקפצה עוד לא הופעלו אצלך, ולכן לא תדע כשנפתח אירוע.\nפותחים את האפליקציה, לוחצים "הפעלת התראות" ומאשרים.' + end;
+}
+function whoView() {
+  var x = whoList, h = '<div class="card"><h1>מי מקבל התראות</h1>';
+  if (!x) return h + '<p>טוען...</p></div>';
+  function n(k) { return x.list.filter(function (r) { return r.s === k; }); }
+  var sent = x.list.filter(function (r) { return r.got !== null; }), miss = sent.filter(function (r) { return !r.got && r.s === 'on'; }), ok = sent.filter(function (r) { return r.got; });
+  h += '<div class="steps"><div class="step s-here">פעילות<b>' + n('on').length + '</b></div><div class="step s-way">חסמו<b>' + n('block').length + '</b></div><div class="step s-free">לא הפעילו<b>' + n('off').length + '</b></div><div class="step s-done">לא נכנסו<b>' + n('out').length + '</b></div></div>' +
+    '<p class="muted">הבדיקה שולחת לכולם התראה: "בדיקת התראות. אין אירוע". כל טלפון מאשר לבד שההתראה הגיעה, והתוצאה מופיעה כאן. היא לא מראה אם המתנדב שמע אותה.</p><button onclick="drill()">שליחת בדיקה לכולם</button>' +
+    (x.drill ? '<p class="status">בדיקה אחרונה, ' + esc(x.drill) + ': הגיעה ל-' + ok.length + ' מתוך ' + sent.length + '</p>' : '') + '</div>';
+  function part(name, note, list, send) {
+    return list.length ? '<div class="card"><h1>' + name + ' (' + list.length + ')</h1><p class="muted">' + note + '</p>' + list.map(function (r) {
+      return '<div class="mini"><div class="ln"><div class="pname"><div><b>' + esc(r.name) + '</b> <small>תעודה ' + esc(r.pass) + ({ i: ' · אייפון', a: ' · אנדרואיד' }[r.st.charAt(1)] || '') + '</small></div></div>' +
+        (send ? '<a class="btn green" href="https://wa.me/' + intl(r.phone) + '?text=' + encodeURIComponent(whoText(r)) + '">' + send + '</a>' : '') + '</div></div>';
+    }).join('') + '</div>' : '';
+  }
+  return h + part('חסמו את ההתראות', 'הטלפון לא מאפשר לפתוח חסימה מרחוק. "פתיחת חסימה" שולחת למתנדב בוואטסאפ את השלבים לטלפון שלו. ברגע שהוא פותח, הוא יורד מהרשימה לבד.', n('block'), 'פתיחת חסימה') +
+    (x.drill ? part('הבדיקה לא הגיעה', 'ההתראות פעילות, אבל הטלפון לא אישר שהבדיקה הגיעה. לרוב הטלפון כבוי, בלי קליטה או בחיסכון בסוללה.', miss) : '') +
+    part('לא הפעילו התראות', 'נכנסו לאפליקציה, אבל עוד לא לחצו "הפעלת התראות".', n('off'), 'שליחת הסבר') +
+    part('עוד לא נכנסו לאפליקציה', 'לא התחברו, או שהמכשיר שלהם שוחרר.', n('out'));
+}
 function staffView(s) {
   var h = '<div class="card"><h1>מפקדים וקודים</h1><p class="muted">לכל מפקד קוד אישי. שולחים לו אותו בפרטי בלבד.</p>';
   s.staff.forEach(function (c, i) {
@@ -1865,6 +1930,7 @@ function admRender(s) {
     (!s.canDecide ? '' : '<div class="sq"><a class="btn sky" href="https://wa.me/?text=' + encodeURIComponent(ambulanceText(m)) + '">שכפול ליוסי אמבולנס</a>' +
     (m.stopped ? '<a class="btn green" href="https://wa.me/?text=' + encodeURIComponent(stopText(m)) + '">הודעת "אין צורך בנוספים"</a>' : '<a class="btn green" href="https://wa.me/?text=' + encodeURIComponent(text) + '">הזנקת מתנדבים</a>') + '</div>') +
     (m.stopped ? '<div class="other" style="margin-top:12px;font-size:15px"><b>ההזנקה נעצרה בשעה ' + hour(m.stopped) + '</b><br>מתנדבים חדשים לא יכולים לדווח זמין.</div>' : '') +
+    (s.canDecide && !m.stopped ? reachLine(s) : '') +
     (!s.canDecide ? '' : m.stopped ? '<button class="light" onclick="adm(\'stopCall\', [false])">חידוש ההזנקה</button>' : '<button class="red" onclick="stopM()">עצירת הזנקה</button>') +
     (editing ? '<label for="ecy">עיר</label><input id="ecy" value="' + esc(ad[0]) + '"><label for="est">רחוב ומספר בית</label><input id="est" value="' + esc(ad[1]) + '"><div class="row"><button class="green" onclick="saveAddr()">שמירת הכתובת</button><button class="light" onclick="editAddr(false)">ביטול</button></div>' : '') +
     (!s.canDecide ? '' : '<div class="row"><button class="light" onclick="editAddr(true)">שינוי כתובת</button>' +
@@ -1879,7 +1945,7 @@ function admRender(s) {
 (function () {
   var box = document.getElementById('notif'), line = document.getElementById('nstat'), can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), inApp = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  var key = '', keyBusy = false, busyNow = false, last = '', note = '', said = '', okAt = 0;
+  var key = '', keyBusy = false, busyNow = false, last = '', note = '', said = '', okAt = 0, help = false;
   if (can) navigator.serviceWorker.register('sw.js').catch(function () {});
   // באייפון ההרשאה מדווחת לפעמים כ"לא נקבעה" אחרי רענון, גם כשכבר אושרה. אם המכשיר רשום, לא שואלים שוב
   var known = null;
@@ -1939,6 +2005,17 @@ function admRender(s) {
       }));
     }).then(function () { busyNow = false; note = ''; okAt = Date.now(); }, function (e) { note = 'ההתראות לא נרשמו. מנסה שוב. ' + String(e && e.message || e); setTimeout(function () { busyNow = false; }, 20000); });
   }
+  // מעדכן את המנהל אם ההתראות כאן חסומות או לא הופעלו
+  var telling = false;
+  function tell(p) {
+    if (!load('vol') || telling || load('mode') === 'ext' || (p === 'default' && known === null)) return;
+    var st = !can ? (ios && !inApp ? 'w' : 'u') : p === 'denied' ? 'b' : p === 'default' ? (ios && !inApp ? 'w' : 'n') : '';
+    if (st) st += ios ? 'i' : 'a'; else if (!load('astate')) return;
+    var sig = st + '|' + load('vol').slice(-20);
+    if (load('astate') === sig) return;
+    telling = true;
+    rpc('alertState', [load('vol'), st]).then(function () { save('astate', st ? sig : ''); if (!st) save('push_vol', ''); }, function () {}).then(function () { setTimeout(function () { telling = false; }, 15000); });
+  }
   function synced() { return roles().every(function (k) { return load('push_' + k).split('|').pop() === load(k); }); }
   window.notifOn = function () {
     Notification.requestPermission().then(function (p) { if (p === 'granted') sync().then(draw); else draw(); });
@@ -1949,17 +2026,30 @@ function admRender(s) {
     rpc('pushTest', [k, load(k)]).then(function (t) { said = /20[01]/.test(t) ? 'נשלחה התראת ניסיון.' : 'שליחת ההתראה נכשלה. קוד: ' + t; }, function (e) { said = String(e && e.message || e); })
       .then(function () { last = ''; draw(); setTimeout(function () { said = ''; }, 15000); });
   };
+  // איך מגדירים צליל חזק. הצליל נקבע בטלפון עצמו, ולא מתוך האפליקציה
+  window.notifHelp = function () {
+    help = !help; last = ''; draw();
+  };
+  function helpText() {
+    return '<div id="nhelp"><p><b>' + (ios ? 'שההתראה תישמע באייפון' : 'צליל חזק ומיוחד באנדרואיד') + '</b></p><ol>' + (ios ?
+      '<li>מוודאים שהטלפון לא במצב שקט, ושעוצמת הצלצול גבוהה.</li><li>הגדרות, עדכונים, שם האפליקציה: מפעילים "צלילים", ומסמנים "מסך נעול" ו"באנרים".</li><li>במצב ריכוז או "נא לא להפריע" ההתראה לא נשמעת. אפשר להוסיף את האפליקציה לרשימת המותרות.</li><li>לבחירת צליל חזק יותר: הגדרות, צלילים, התראות ברירת מחדל. הצליל משתנה לכל האפליקציות שמשתמשות בצליל הרגיל. צריך iOS 17.2 ומעלה.</li>' :
+      '<li>לחיצה ארוכה על סמל האפליקציה, ואז פרטי האפליקציה.</li><li>התראות: מוודאים שהן פועלות. נכנסים לקטגוריה, לוחצים "צליל" ובוחרים צליל חזק.</li><li>אין קטגוריות? בסמסונג: הגדרות, התראות, הגדרות מתקדמות, ומפעילים את ניהול קטגוריות ההתראות.</li><li>סוללה: בוחרים "ללא הגבלה". עושים אותו דבר גם ל-Chrome.</li><li>מוודאים שהטלפון לא על שקט או "נא לא להפריע".</li>') +
+      '</ol><button class="light" onclick="notifHelp()">סגירה</button></div>';
+  }
   function draw() {
-    var on = roles().length > 0, p = can ? Notification.permission : '', big = '', small = '';
+    var on = roles().length > 0, p = can ? Notification.permission : '', big = '', small = '', alarm = false;
     if (p === 'default' && known) p = 'granted';
+    tell(p);
     if (on && can && !(ios && !inApp) && !(p === 'default' && known === null)) {
-      if (p === 'default') { getKey(); big = '<p><b>לקבל התראה כשנפתח אירוע</b></p><p>גם כשהדף סגור והטלפון נעול. ' + (load('adm') ? 'למפקדים מופיע שם המתנדב והדיווח שלו, בלי כתובת.' : 'ההתראה לא מציגה כתובת או פרטים.') + '</p>' + (key ? '<button onclick="notifOn()">הפעלת התראות</button>' : '<p class="muted">טוען...</p>'); }
-      else if (p === 'denied') small = 'ההתראות חסומות. צריך לאשר אותן בהגדרות הטלפון, תחת ' + (ios ? '"הקפצה"' : 'הדפדפן או "הקפצה"') + '.';
-      else { getKey(); sync(); small = said || note || (synced() ? 'ההתראות פעילות. <a href="#" target="_self" onclick="notifTest();return false">בדיקה</a>' : 'רושם את המכשיר להתראות...'); }
+      if (p === 'default') { getKey(); alarm = true; big = '<p><b>ההתראות עוד לא פועלות. בלי זה לא תדע על אירוע חדש.</b></p><p>ההתראה מגיעה גם כשהאפליקציה סגורה והטלפון נעול. ' + (load('adm') ? 'למפקדים מופיע שם המתנדב והדיווח שלו, בלי כתובת.' : 'ההתראה לא מציגה כתובת או פרטים.') + '</p>' + (key ? '<button onclick="notifOn()">הפעלת התראות</button>' : '<p class="muted">טוען...</p>'); }
+      else if (p === 'denied') { alarm = true; big = '<p><b>ההתראות חסומות בטלפון. לא תדע על אירוע חדש.</b></p><p>' + (ios ? 'פותחים: הגדרות, עדכונים, ואז את שם האפליקציה. מפעילים "אפשר עדכונים" ו"צלילים".' : 'לחיצה ארוכה על סמל האפליקציה, פרטי האפליקציה, התראות, ומפעילים. אם זה לא שם: הגדרות הטלפון, אפליקציות, Chrome, התראות.') + '</p><button onclick="location.reload()">פתחתי, לבדוק שוב</button>'; }
+      else { getKey(); sync(); small = said || note || (synced() ? 'ההתראות פעילות. <a href="#" target="_self" onclick="notifTest();return false">בדיקה</a> · <a href="#" target="_self" onclick="notifHelp();return false">לא שמעת צליל?</a>' : 'רושם את המכשיר להתראות...'); }
     }
+    if (help && !big && small) big = helpText();
     if (big + '|' + small === last) return;
     last = big + '|' + small;
     box.innerHTML = big; box.hidden = !big; 
+    box.classList.toggle('alarm', alarm);
     if (small.indexOf('<a') >= 0) line.innerHTML = small; else line.textContent = small;
     line.hidden = !small;
   }
