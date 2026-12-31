@@ -163,7 +163,8 @@
   .duo.main i { position: absolute; top: -8px; left: -5px; margin: 0; } .duo.main button { white-space: nowrap; } @media (max-width: 385px) { .duo.main { gap: 6px; } .duo.main button { font-size: 14px; padding: 9px 3px; } }
   .swipe { position: relative; margin-bottom: 14px; border-radius: 12px; overflow: hidden; } .swipe[hidden] { display: none; } .swipe .card { position: relative; margin: 0; touch-action: pan-y; transition: transform .2s ease-out; } .swipe.drag .card { transition: none; } .swipe.drag, .swipe.drag * { user-select: none; -webkit-user-select: none; }
   .swipe .del { position: absolute; top: 0; bottom: 0; left: 0; width: 96px; margin: 0; border-radius: 0; background: #c62828; color: #fff; visibility: hidden; } .swipe.r .del { left: auto; right: 0; } .swipe.show .del { visibility: visible; }
-  .post .text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; line-height: 1.45; margin: 6px 0; } .post { border-right: 6px solid #3b9ad9; background: #e0f1fd; } .post .lv { background: #3b9ad9; color: #06263b; }
+  .post .text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; line-height: 1.45; margin: 6px 0; } .chk { display: flex; align-items: center; gap: 12px; margin: 14px 0; padding: 12px; border: 1px solid #b9cbdd; border-radius: 12px; background: #f3f8fd; cursor: pointer; } .chk input { width: 26px; height: 26px; margin: 0; flex: none; accent-color: #17456e; } .chk b, .chk small { display: block; } .chk small { color: #536270; font-weight: normal; }
+  .post { border-right: 6px solid #3b9ad9; background: #e0f1fd; } .post .lv { background: #3b9ad9; color: #06263b; }
   .post.l1 { border-color: #d99a00; background: #fff3cf; } .post.l1 .lv { background: #f2bd3a; color: #3b2a00; } .post.l2 { border-color: #c62828; background: #fde2e0; } .post.l2 .lv { background: #c62828; color: #fff; } .post.l3 { border-color: #2f8f4e; background: #e2f5e5; } .post.l3 .lv { background: #2f8f4e; color: #fff; }
   .post .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .post button.light { background: rgba(255,255,255,.8); }
   .stars { text-align: center; background: linear-gradient(160deg, #17456e 0%, #0f2f52 100%); color: #fff; border: 2px solid #eda832; box-shadow: 0 4px 16px rgba(15,47,82,.25); } .stars h1 { color: #ffd479; margin: 0 0 12px; font-size: 22px; }
@@ -252,7 +253,7 @@ Object.defineProperty(google.script, 'run', { get: function () {
   });
   window.addEventListener('appinstalled', function () { box.hidden = true; });
 })();
-var VERSION = '2.9.1';
+var VERSION = '2.9.3';
 document.getElementById('ver').textContent = 'v' + VERSION;
 document.getElementById('ver').onclick = function () { if (active !== 'adm' && load('mode') !== 'ext') goAdm(); }; // במסך של גורם חוץ הלחיצה לא עושה כלום. // כניסת מפקד גם ממכשיר שכבר מחובר כמתנדב
 var Q = new URLSearchParams(location.search), LINK_EV = /^[0-9a-f]{8}$/.test(Q.get('e') || '') ? Q.get('e') : Q.get('c') === '1' ? 'cmd' : '';
@@ -1420,7 +1421,7 @@ function openSet() { var open = view === 'staff' || view === 'mycode'; setTab = 
 function openPart(t) { setTab = t; if (t === 'who') { whoList = null; whoLoad('alertList'); } error(''); setView(t === 'mycode' ? 'mycode' : 'staff'); window.scrollTo(0, 0); }
 // כפתור חזרה שנשאר למעלה גם כשגוללים
 /* לוח מודעות: המנהל הכללי מפרסם, וכולם קוראים ומאשרים. בלי התראות */
-var boardOn = false, board = null, boardStars = null, boardWho = '', LEVELS = ['רגיל', 'חשוב', 'דחוף', 'חגיגי'];
+var boardPush = false, boardOn = false, board = null, boardStars = null, boardWho = '', LEVELS = ['רגיל', 'חשוב', 'דחוף', 'חגיגי'];
 function boardBtn(s, on) { return '<button aria-pressed="' + on + '" onclick="openBoard()">לוח מודעות' + (s.board ? '<i>' + s.board + '</i>' : '') + '</button>'; }
 function boardDraw() { if (active === 'adm') admRender(state); else if (active === 'ext') extRender(shownOf.ext); else if (active === 'vol') volRender(vstate); }
 function boardOpen() { return active === 'adm' ? view === 'board' : boardOn; }
@@ -1430,6 +1431,17 @@ function openBoard() {
   if (boardOpen()) { if (active === 'adm') view = 'manage'; else boardOn = false; boardDraw(); window.scrollTo(0, 0); return; }
   if (active === 'adm') view = 'board'; else boardOn = true;
   board = null; boardWho = ''; boardDraw(); window.scrollTo(0, 0); boardLoad();
+}
+// לחיצה על התראה של הלוח פותחת אותו, אחרי שהמסך נטען
+function boardFrom(role) {
+  if (!load(role)) role = role === 'adm' ? 'vol' : 'adm';
+  if (!load(role) || load('mode') === 'ext') return;
+  if (active !== role) { if (role === 'adm') goAdm(); else goVol(); }
+  var k = 0;
+  (function go() {
+    if (active === role && (role === 'adm' ? state : vstate) && !busy) { if (boardOpen()) boardLoad(); else openBoard(); }
+    else if (k++ < 40) setTimeout(go, 300);
+  })();
 }
 var boardBusy = false;
 function boardLoad() {
@@ -1446,12 +1458,12 @@ function boardSet(x) {
   boardDraw();
 }
 function boardAck(id) { call('boardRead', [active, load(active), id], boardSet); }
-function boardPost() { var t = val('bt'); if (!t) { error('ההודעה ריקה.'); return; } call('boardAdd', [load('adm'), t, val('bl')], function (x) { document.getElementById('bt').value = ''; document.getElementById('bl').value = LEVELS[0]; boardSet(x); }); }
+function boardPost() { var t = val('bt'); if (!t) { error('ההודעה ריקה.'); return; } call('boardAdd', [load('adm'), t, val('bl'), boardPush], function (x) { boardPush = false; document.getElementById('bt').value = ''; document.getElementById('bl').value = LEVELS[0]; boardSet(x); }); }
 function boardDel(id) { ask('למחוק את ההודעה מהלוח? היא תיעלם אצל כולם.', function () { call('boardDelete', [load('adm'), id], boardSet); }); }
 function boardNames(id) { boardWho = boardWho === id ? '' : id; boardDraw(); }
 function boardView(s) {
   var own = active === 'adm' && s.owner, h = backBar('openBoard()', 'חזרה');
-  if (own) h += '<div class="card"><h1>הודעה חדשה ללוח</h1><textarea id="bt" rows="4" maxlength="1500" aria-label="הודעה חדשה" placeholder="ההודעה תופיע למתנדבים, למפקדים ולגורמי החוץ, בלי התראה"></textarea><label for="bl">רמת דחיפות</label><select id="bl">' + LEVELS.map(function (l) { return '<option>' + l + '</option>'; }).join('') + '</select><button class="green" onclick="boardPost()">פרסום בלוח</button></div>';
+  if (own) h += '<div class="card"><h1>הודעה חדשה ללוח</h1><textarea id="bt" rows="4" maxlength="1500" aria-label="הודעה חדשה" placeholder="ההודעה תופיע למתנדבים, למפקדים ולגורמי החוץ"></textarea><label for="bl">רמת דחיפות</label><select id="bl">' + LEVELS.map(function (l) { return '<option>' + l + '</option>'; }).join('') + '</select><label class="chk"><input type="checkbox"' + (boardPush ? ' checked' : '') + ' onchange="boardPush = this.checked"><span><b>לשלוח גם התראה לטלפון</b><small>למתנדבים ולמפקדים שהפעילו התראות</small></span></label><button class="green" onclick="boardPost()">פרסום בלוח</button></div>';
   if (!board) return h + '<div class="card"><p>טוען...</p></div>';
   // הודעה חדשה שפורסמה בזמן שהלוח פתוח
   if (!own && s.board > board.filter(function (p) { return !p.read; }).length) setTimeout(boardLoad, 0);
@@ -1556,6 +1568,7 @@ function whoText(r) {
   var end = '\n\nבסוף פותחים את האפליקציה, ומוודאים שלמטה כתוב "ההתראות פעילות".';
   if (r.s === 'block') return open + 'ההתראות של אפליקציית ההקפצה חסומות אצלך בטלפון, ולכן לא תדע כשנפתח אירוע. כך פותחים אותן:\n\n' + (ios ? fixI : an ? fixA : fixI + '\n\n' + fixA) + end;
   if (r.st.charAt(0) === 'w') return open + 'נכנסת לאפליקציית ההקפצה מהדפדפן, ושם אין התראות. צריך להוסיף אותה למסך הבית ולהיכנס מהסמל:\nשיתוף, ואז "הוספה למסך הבית".' + end;
+  if (r.st.charAt(0) === 'u') return open + 'הדפדפן שבו נכנסת לאפליקציית ההקפצה לא תומך בהתראות, ולכן לא תדע כשנפתח אירוע.\n' + (ios ? 'מעדכנים את האייפון לגרסה האחרונה: הגדרות, כללי, עדכון תוכנה.' : 'פותחים את הקישור ב-Chrome, נכנסים, ולוחצים "הוספה למסך הבית":\n' + APP_URL) + end;
   return open + 'ההתראות של אפליקציית ההקפצה עוד לא הופעלו אצלך, ולכן לא תדע כשנפתח אירוע.\nפותחים את האפליקציה, לוחצים "הפעלת התראות" ומאשרים.' + end;
 }
 function whoView() {
@@ -2104,6 +2117,7 @@ function admRender(s) {
   // לחיצה על התראה מובילה לאירוע ולמסך הנכונים: מתנדב לפרטי האירוע, מפקד לדשבורד
   function goTo(id, role, part) {
     if (busy || queue.length) { setTimeout(function () { goTo(id, role, part); }, 300); return; }
+    if (part === 'b') { boardFrom(load('mode') === 'adm' ? 'adm' : role); return; } // הודעה בלוח המודעות
     if (part === 'e' && load('mode') === 'adm') role = 'adm'; // אירוע חדש: נשארים במסך שבו המשתמש עובד
     if (part === 'k' && load('adm')) { goAdm(); if (state) openPart('dev'); return; } // בקשה לשחרור מכשיר
     if (role === 'adm' && load('adm') && load('mode') !== 'ext') {
@@ -2127,16 +2141,20 @@ function admRender(s) {
   }
   function raw(b) { return Uint8Array.from(atob(b.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice(0, (4 - b.length % 4) % 4)), function (c) { return c.charCodeAt(0); }); }
   function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  // כתובת ריקה מתוכן: הרישום הקודם בוטל בטלפון, או שהדפדפן לא תומך בהתראות
+  var dead = false, fresh = false;
+  function live(s) { return !!s && !/^https:\/\/[^\/]*\.invalid\//.test(s.endpoint || s.toJSON().endpoint); }
   function subscribe() {
     return navigator.serviceWorker.ready.then(function (reg) {
       return reg.pushManager.getSubscription().then(function (s) {
         var mineKey = s && s.options && s.options.applicationServerKey;
-        if (s && (!mineKey || b64(mineKey) === key)) return s;
-        return (s ? s.unsubscribe() : Promise.resolve()).then(function () { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw(key) }); });
+        if (live(s) && !fresh && (!mineKey || b64(mineKey) === key)) return s;
+        return (s ? s.unsubscribe() : Promise.resolve()).then(function () { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw(key) }); }).then(function (x) { fresh = false; dead = !live(x); if (dead) throw new Error('הדפדפן לא תומך בהתראות.'); return x; });
       });
     });
   }
   // רושם את המכשיר אצל כל תפקיד שמחובר בו. חוזר על זה פעם בשבוע, או כשמשהו השתנה
+  var tried = false;
   function sync() {
     if (busyNow || !key || (synced() && Date.now() - okAt < 600000)) return Promise.resolve();
     busyNow = true;
@@ -2148,6 +2166,7 @@ function admRender(s) {
         if (load('push_' + k) === sig) return;
         return rpc('pushOn', [k, load(k), sub]).then(function () { save('push_' + k, sig); }, function (e) {
           if (k !== active && String(e && e.message || e).indexOf('ממכשיר אחר, ולכן') >= 0) { save(k, ''); return; } // התפקיד השני נפתח במכשיר אחר
+          if (/רישום ההתראות לא תקין/.test(String(e && e.message || e)) && !tried) { tried = fresh = true; } // פעם אחת מבקשים מהטלפון רישום חדש
           throw e;
         });
       }));
@@ -2157,7 +2176,7 @@ function admRender(s) {
   var telling = false;
   function tell(p) {
     if (!load('vol') || telling || load('mode') === 'ext' || (p === 'default' && known === null)) return;
-    var st = !can ? (ios && !inApp ? 'w' : 'u') : p === 'denied' ? 'b' : p === 'default' ? (ios && !inApp ? 'w' : 'n') : '';
+    var st = !can || dead ? (ios && !inApp ? 'w' : 'u') : p === 'denied' ? 'b' : p === 'default' ? (ios && !inApp ? 'w' : 'n') : '';
     if (st) st += ios ? 'i' : 'a'; else if (!load('astate')) return;
     var sig = st + '|' + load('vol').slice(-20);
     if (load('astate') === sig) return;
@@ -2191,6 +2210,7 @@ function admRender(s) {
     if (on && can && !(ios && !inApp) && !(p === 'default' && known === null)) {
       if (p === 'default') { getKey(); alarm = true; big = '<p><b>ההתראות עוד לא פועלות. בלי זה לא תדע על אירוע חדש.</b></p><p>ההתראה מגיעה גם כשהאפליקציה סגורה והטלפון נעול. ' + (load('adm') ? 'למפקדים מופיע שם המתנדב והדיווח שלו, בלי כתובת.' : 'ההתראה לא מציגה כתובת או פרטים.') + '</p>' + (key ? '<button onclick="notifOn()">הפעלת התראות</button>' : '<p class="muted">טוען...</p>'); }
       else if (p === 'denied') { alarm = true; big = '<p><b>ההתראות חסומות בטלפון. לא תדע על אירוע חדש.</b></p><p>' + (ios ? 'פותחים: הגדרות, עדכונים, ואז את שם האפליקציה. מפעילים "אפשר עדכונים" ו"צלילים".' : 'לחיצה ארוכה על סמל האפליקציה, פרטי האפליקציה, התראות, ומפעילים. אם זה לא שם: הגדרות הטלפון, אפליקציות, Chrome, התראות.') + '</p><button onclick="location.reload()">פתחתי, לבדוק שוב</button>'; }
+      else if (dead) { sync(); alarm = true; big = '<p><b>הדפדפן הזה לא תומך בהתראות. לא תדע על אירוע חדש.</b></p><p>' + (ios ? 'מעדכנים את האייפון לגרסה האחרונה, ופותחים שוב מהסמל.' : 'פותחים את achi-merkaz.github.io ב-Chrome, נכנסים ולוחצים "הוספה למסך הבית". אחרי אישור המנהל ההתראות יפעלו.') + '</p>'; }
       else { getKey(); sync(); small = said || note || (synced() ? 'ההתראות פעילות. <a href="#" target="_self" onclick="notifTest();return false">בדיקה</a>' : 'רושם את המכשיר להתראות...'); }
     }
     if (help && !big && small) big = helpText();
