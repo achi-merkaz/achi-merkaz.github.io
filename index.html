@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <base target="_blank">
-<title>הקפצה</title>
+<title>אח״י הזנקות</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1a6b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="הקפצה">
+<meta name="apple-mobile-web-app-title" content="אח״י הזנקות">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -254,7 +254,7 @@ Object.defineProperty(google.script, 'run', { get: function () {
   });
   window.addEventListener('appinstalled', function () { box.hidden = true; });
 })();
-var VERSION = '3.0';
+var VERSION = '3.1';
 document.getElementById('ver').textContent = 'v' + VERSION;
 document.getElementById('ver').onclick = function () { if (active !== 'adm' && load('mode') !== 'ext') goAdm(); }; // במסך של גורם חוץ הלחיצה לא עושה כלום. // כניסת מפקד גם ממכשיר שכבר מחובר כמתנדב
 var Q = new URLSearchParams(location.search), LINK_EV = /^[0-9a-f]{8}$/.test(Q.get('e') || '') ? Q.get('e') : Q.get('c') === '1' ? 'cmd' : '';
@@ -1579,13 +1579,13 @@ function drill() { ask('לשלוח התראת בדיקה לכל המתנדבים
 // ההסבר שנשלח בוואטסאפ למי שחסם או לא הפעיל. הפתיחה עצמה נעשית רק בטלפון שלו
 function whoText(r) {
   var ios = r.st.charAt(1) === 'i', an = r.st.charAt(1) === 'a', open = 'שלום ' + r.name + ',\n';
-  var fixI = 'באייפון:\n1. נכנסים להגדרות הטלפון.\n2. לוחצים "עדכונים".\n3. בוחרים את אפליקציית ההקפצה.\n4. מפעילים "אפשר עדכונים" ו"צלילים".';
-  var fixA = 'באנדרואיד:\n1. לחיצה ארוכה על סמל אפליקציית ההקפצה.\n2. לוחצים על פרטי האפליקציה (האות i).\n3. נכנסים ל"התראות".\n4. מפעילים את ההתראות.';
+  var fixI = 'באייפון:\n1. נכנסים להגדרות הטלפון.\n2. לוחצים "עדכונים".\n3. בוחרים את אפליקציית אח״י הזנקות.\n4. מפעילים "אפשר עדכונים" ו"צלילים".';
+  var fixA = 'באנדרואיד:\n1. לחיצה ארוכה על סמל אפליקציית אח״י הזנקות.\n2. לוחצים על פרטי האפליקציה (האות i).\n3. נכנסים ל"התראות".\n4. מפעילים את ההתראות.';
   var end = '\n\nבסוף פותחים את האפליקציה, ומוודאים שלמטה כתוב "ההתראות פעילות".';
-  if (r.s === 'block') return open + 'ההתראות של אפליקציית ההקפצה חסומות אצלך בטלפון, ולכן לא תדע כשנפתח אירוע. כך פותחים אותן:\n\n' + (ios ? fixI : an ? fixA : fixI + '\n\n' + fixA) + end;
-  if (r.st.charAt(0) === 'w') return open + 'נכנסת לאפליקציית ההקפצה מהדפדפן, ושם אין התראות. צריך להוסיף אותה למסך הבית ולהיכנס מהסמל:\nשיתוף, ואז "הוספה למסך הבית".' + end;
-  if (r.st.charAt(0) === 'u') return open + 'הדפדפן שבו נכנסת לאפליקציית ההקפצה לא תומך בהתראות, ולכן לא תדע כשנפתח אירוע.\n' + (ios ? 'מעדכנים את האייפון לגרסה האחרונה: הגדרות, כללי, עדכון תוכנה.' : 'פותחים את הקישור ב-Chrome, נכנסים, ולוחצים "הוספה למסך הבית":\n' + APP_URL) + end;
-  return open + 'ההתראות של אפליקציית ההקפצה עוד לא הופעלו אצלך, ולכן לא תדע כשנפתח אירוע.\nפותחים את האפליקציה, לוחצים "הפעלת התראות" ומאשרים.' + end;
+  if (r.s === 'block') return open + 'ההתראות של אפליקציית אח״י הזנקות חסומות אצלך בטלפון, ולכן לא תדע כשנפתח אירוע. כך פותחים אותן:\n\n' + (ios ? fixI : an ? fixA : fixI + '\n\n' + fixA) + end;
+  if (r.st.charAt(0) === 'w') return open + 'נכנסת לאפליקציית אח״י הזנקות מהדפדפן, ושם אין התראות. צריך להוסיף אותה למסך הבית ולהיכנס מהסמל:\nשיתוף, ואז "הוספה למסך הבית".' + end;
+  if (r.st.charAt(0) === 'u') return open + 'הדפדפן שבו נכנסת לאפליקציית אח״י הזנקות לא תומך בהתראות, ולכן לא תדע כשנפתח אירוע.\n' + (ios ? 'מעדכנים את האייפון לגרסה האחרונה: הגדרות, כללי, עדכון תוכנה.' : 'פותחים את הקישור ב-Chrome, נכנסים, ולוחצים "הוספה למסך הבית":\n' + APP_URL) + end;
+  return open + 'ההתראות של אפליקציית אח״י הזנקות עוד לא הופעלו אצלך, ולכן לא תדע כשנפתח אירוע.\nפותחים את האפליקציה, לוחצים "הפעלת התראות" ומאשרים.' + end;
 }
 function whoView() {
   var x = whoList, h = '<div class="card"><h1>מי מקבל התראות</h1>';
@@ -1611,15 +1611,15 @@ function whoView() {
   return h + '<div class="card"><h1>נכנסו לאפליקציה (' + inn.length + ')</h1>' + (inn.length ? inn.map(full).join('') +
       (n('block') ? '<p class="muted">אי אפשר לפתוח חסימה מרחוק. הכפתור שולח למתנדב בוואטסאפ את השלבים.</p>' : '') : '<p>אף אחד עדיין.</p>') + '</div>' +
     '<div class="card"><h1>לא נכנסו לאפליקציה (' + (web.length + out.length) + ')</h1>' +
-    (web.length ? '<p class="status">התחברו מהדפדפן, בלי סמל במסך הבית (' + web.length + ')</p>' + web.map(function (r) { return row(r, state(r), 'שליחת הסבר', 'שלום ' + r.name + ',\nהתחברת לאפליקציית ההקפצה דרך הדפדפן. צריך להוסיף אותה למסך הבית ולהיכנס מהסמל.' + home); }).join('') : '') +
-    (out.length ? '<p class="status" style="margin-top:18px">לא התחברו בכלל (' + out.length + ')</p>' + out.map(function (r) { return row(r, '', 'שליחת קישור', 'שלום ' + r.name + ',\nעוד לא נכנסת לאפליקציית ההקפצה של יחידת אח״י מחוז מרכז.' + home); }).join('') : '') +
+    (web.length ? '<p class="status">התחברו מהדפדפן, בלי סמל במסך הבית (' + web.length + ')</p>' + web.map(function (r) { return row(r, state(r), 'שליחת הסבר', 'שלום ' + r.name + ',\nהתחברת לאפליקציית אח״י הזנקות דרך הדפדפן. צריך להוסיף אותה למסך הבית ולהיכנס מהסמל.' + home); }).join('') : '') +
+    (out.length ? '<p class="status" style="margin-top:18px">לא התחברו בכלל (' + out.length + ')</p>' + out.map(function (r) { return row(r, '', 'שליחת קישור', 'שלום ' + r.name + ',\nעוד לא נכנסת לאפליקציית אח״י הזנקות של יחידת אח״י מחוז מרכז.' + home); }).join('') : '') +
     (web.length + out.length ? '' : '<p>כולם נכנסו.</p>') + '</div>' +
     (dim.length ? '<div class="card"><h1>טרם נבדקו (' + dim.length + ')</h1><p class="muted">מחוברים, אבל עוד לא פתחו את האפליקציה מאז העדכון, ולכן לא ידוע אם יש להם סמל במסך הבית. ברגע שיפתחו, הם יעברו לבד לרשימה הנכונה.</p>' + dim.map(full).join('') + '</div>' : '');
 }
 function staffView(s) {
   var h = '<div class="card"><h1>מפקדים וקודים</h1><p class="muted">לכל מפקד קוד אישי. שולחים לו אותו בפרטי בלבד.</p>';
   s.staff.forEach(function (c, i) {
-    var text = 'שלום ' + c.name + ', זו הכניסה שלך כמפקד למערכת ההקפצה:\n' + APP_URL + '?c=1\n' + (c.chose ? 'הקוד שלך' : 'קוד לכניסה הראשונה') + ': ' + c.code + (c.chose ? '' : '\nאחרי הכניסה תתבקש לבחור קוד קל משלך.') + '\nנא לא להעביר את הקוד לאחרים.';
+    var text = 'שלום ' + c.name + ', זו הכניסה שלך כמפקד לאפליקציית אח״י הזנקות:\n' + APP_URL + '?c=1\n' + (c.chose ? 'הקוד שלך' : 'קוד לכניסה הראשונה') + ': ' + c.code + (c.chose ? '' : '\nאחרי הכניסה תתבקש לבחור קוד קל משלך.') + '\nנא לא להעביר את הקוד לאחרים.';
     var may = s.archers.indexOf(c.name) >= 0;
     h += mini('s' + c.index, c.name, c.role, c.code, (c.chose === 'המנהל קבע' ? '(אתה קבעת)' : c.chose ? '(הוא בחר)' : '(התחלתי)') + (may ? ' · ארכיון' : ''), c.code && 'https://wa.me/?text=' + encodeURIComponent(text),
       '<label for="sc' + c.index + '">קביעת קוד ל' + esc(c.name) + '</label><div class="row"><input id="sc' + c.index + '" autocapitalize="off" autocomplete="off" maxlength="20" placeholder="לפחות 6 ספרות או אותיות"><button class="green" style="flex:0 0 30%;margin:0" onclick="giveCode(' + i + ')">שמירה</button></div>' +
@@ -2172,6 +2172,7 @@ function admRender(s) {
   // לחיצה על התראה מובילה לאירוע ולמסך הנכונים: מתנדב לפרטי האירוע, מפקד לדשבורד
   function goTo(id, role, part) {
     if (busy || queue.length) { setTimeout(function () { goTo(id, role, part); }, 300); return; }
+    if (load('mode') === 'ext' && load('ext')) { if (id) { volEv = id; delete warm.ext; } if (active === 'ext' && id) goExtEv(id); else if (active !== 'ext') goExt(); window.scrollTo(0, 0); return; } // גורם חוץ: ישר לאירוע
     if (part === 'b') { boardFrom(load('mode') === 'adm' ? 'adm' : role); return; } // הודעה בלוח המודעות
     if (part === 'e' && load('mode') === 'adm') role = 'adm'; // אירוע חדש: נשארים במסך שבו המשתמש עובד
     if (part === 'k' && load('adm')) { goAdm(); if (state) openPart('dev'); return; } // בקשה לשחרור מכשיר
@@ -2187,7 +2188,7 @@ function admRender(s) {
     window.scrollTo(0, 0);
   }
   window.openFrom = goTo;
-  function roles() { return load('mode') === 'ext' ? [] : ['vol', 'adm'].filter(function (k) { return load(k); }); }
+  function roles() { return load('mode') === 'ext' ? (load('ext') ? ['ext'] : []) : ['vol', 'adm'].filter(function (k) { return load(k); }); }
   function rpc(fn, args) { return new Promise(function (ok, no) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(no); r[fn].apply(r, args); }); }
   function getKey() {
     if (key || keyBusy) return;
@@ -2276,6 +2277,14 @@ function admRender(s) {
       else if (p === 'denied') { alarm = true; big = '<p><b>ההתראות חסומות בטלפון. לא תדע על אירוע חדש.</b></p><p>' + (ios ? 'פותחים: הגדרות, עדכונים, ואז את שם האפליקציה. מפעילים "אפשר עדכונים" ו"צלילים".' : 'לחיצה ארוכה על סמל האפליקציה, פרטי האפליקציה, התראות, ומפעילים. אם זה לא שם: הגדרות הטלפון, אפליקציות, Chrome, התראות.') + '</p><button onclick="location.reload()">פתחתי, לבדוק שוב</button>'; }
       else if (dead) { sync(); alarm = true; big = '<p><b>הדפדפן הזה לא תומך בהתראות. לא תדע על אירוע חדש.</b></p><p>' + (ios ? 'מעדכנים את האייפון לגרסה האחרונה, ופותחים שוב מהסמל.' : 'פותחים את achi-merkaz.github.io ב-Chrome, נכנסים ולוחצים "הוספה למסך הבית". אחרי אישור המנהל ההתראות יפעלו.') + '</p>'; }
       else { getKey(); sync(); small = said || note || (synced() ? 'ההתראות פעילות. <a href="#" target="_self" onclick="notifTest();return false">בדיקה</a>' : 'רושם את המכשיר להתראות...'); }
+    }
+    // אין כאן התראות בכלל: אומרים את זה, ולא משאירים מקום ריק
+    if (on && ios && !inApp) {
+      alarm = true; document.getElementById('install').hidden = true;
+      big = '<p><b>נכנסת מהדפדפן, ולא מהאפליקציה. כאן אין התראות, ולא תדע על אירוע חדש.</b></p><p>יש לך סמל במסך הבית? סוגרים את הדף הזה ופותחים את הסמל.</p><p>אם גם הסמל פותח את הדף הזה, או שאין סמל: מוחקים את הסמל הישן, לוחצים בספארי על שיתוף ואז "הוספה למסך הבית". אם מופיע "פתיחה כאפליקציית אינטרנט", משאירים אותו דלוק. נכנסים מהסמל החדש ומחכים לאישור המנהל.</p>';
+    } else if (on && !can) {
+      alarm = true;
+      big = '<p><b>ההתראות לא נתמכות כאן. לא תדע על אירוע חדש.</b></p><p>' + (ios ? 'מעדכנים את האייפון: הגדרות, כללי, עדכון תוכנה. צריך גרסה 16.4 ומעלה. אחר כך פותחים שוב מהסמל.' : 'פותחים את achi-merkaz.github.io ב-Chrome, נכנסים ולוחצים "הוספה למסך הבית". אחרי אישור המנהל ההתראות יפעלו.') + '</p>';
     }
     if (help && !big && small) big = helpText();
     if (big + '|' + small === last) return;
