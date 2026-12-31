@@ -254,7 +254,7 @@ Object.defineProperty(google.script, 'run', { get: function () {
   });
   window.addEventListener('appinstalled', function () { box.hidden = true; });
 })();
-var VERSION = '2.9.5';
+var VERSION = '2.9.7';
 document.getElementById('ver').textContent = 'v' + VERSION;
 document.getElementById('ver').onclick = function () { if (active !== 'adm' && load('mode') !== 'ext') goAdm(); }; // במסך של גורם חוץ הלחיצה לא עושה כלום. // כניסת מפקד גם ממכשיר שכבר מחובר כמתנדב
 var Q = new URLSearchParams(location.search), LINK_EV = /^[0-9a-f]{8}$/.test(Q.get('e') || '') ? Q.get('e') : Q.get('c') === '1' ? 'cmd' : '';
@@ -719,7 +719,7 @@ function loginScreen() {
   stopPoll(); active = ''; news = []; drawNews();
   show(iosCard() + '<div class="card"><h1>הזדהות</h1><p class="muted">הכניסה היא ממכשיר אחד בלבד. בפעם הראשונה בכל טלפון, המנהל הכללי מאשר את הכניסה.</p>' +
     '<label for="ph">טלפון</label><input id="ph" type="tel" autocomplete="tel">' +
-    '<label for="ps">מספר תעודת מעבר</label><input id="ps" inputmode="numeric" placeholder="לדוגמה: 7 או 0007">' +
+    '<label for="ps">מספר תעודת מעבר</label><input id="ps" inputmode="numeric" placeholder="לדוגמה: 0140">' +
     '<button onclick="doLogin()">כניסה</button></div>' +
     '<button class="light" onclick="goAdm()">כניסת מפקד</button><button class="light" onclick="goExt()">כניסת גורם חוץ</button>');
 }
@@ -2253,6 +2253,17 @@ function admRender(s) {
     line.hidden = !small;
   }
   setInterval(draw, 1500);
+  // האפליקציה פתוחה מול העיניים: מנקים מהטלפון התראות שכבר הוצגו, כדי שלא יישאר מספר אדום על הסמל
+  // התראה מהשניות האחרונות נשארת, כדי שהצליל שלה לא ייקטע
+  function sweep() {
+    if (document.hidden || !can) return;
+    if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {});
+    navigator.serviceWorker.getRegistration().then(function (r) { return r && r.getNotifications ? r.getNotifications() : []; }).then(function (l) {
+      l.forEach(function (x) { if (!x.timestamp || Date.now() - x.timestamp > 8000) x.close(); });
+    }).catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () { setTimeout(sweep, 800); });
+  setTimeout(sweep, 2000); setInterval(sweep, 5000);
 })();
 ['vol', 'adm', 'ext'].forEach(revive);
 if (Q.get('r') && LINK_EV) openFrom(LINK_EV, Q.get('r'), Q.get('p'));
