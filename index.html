@@ -171,6 +171,11 @@
   .stars { text-align: center; background: linear-gradient(160deg, #17456e 0%, #0f2f52 100%); color: #fff; border: 2px solid #eda832; box-shadow: 0 4px 16px rgba(15,47,82,.25); } .stars h1 { color: #ffd479; margin: 0 0 12px; font-size: 22px; }
   .stars .two { display: flex; gap: 10px; } .stars .two div { flex: 1; min-width: 0; background: rgba(255,255,255,.1); border: 1px solid rgba(255,212,121,.5); border-radius: 12px; padding: 12px 6px; } .stars .cup { display: block; font-size: 32px; line-height: 1.2; } .stars b { display: block; font-size: 18px; line-height: 1.3; overflow-wrap: anywhere; } .stars small { color: #dbe8f5; font-size: 14px; }
   #askbox { position: fixed; top: 28%; left: 16px; right: 16px; max-width: 440px; margin: 0 auto; z-index: 30; background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,.35); text-align: center; } #askbox p { margin: 0 0 6px; font-size: 18px; font-weight: bold; }
+  .who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
+  .who button { margin: 0; min-height: 92px; padding: 10px 8px; background: #fff; color: #1c2333; border: 2px solid #d5d9e6; border-top: 7px solid var(--w); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .who b { font-size: 30px; line-height: 1.1; color: var(--w); } .who span { font-size: 15px; font-weight: bold; line-height: 1.25; }
+  .who button[aria-pressed="true"] { background: var(--w); border-color: var(--w); color: #fff; } .who button[aria-pressed="true"] b { color: #fff; }
+  .w-here { --w: #1b7040; } .w-wait { --w: #96600a; } .w-bad { --w: #a82a2a; } .w-way { --w: #1f5fa8; } .w-done { --w: #55607a; }
   #news.toast { animation: drop .25s ease-out; } @keyframes drop { from { transform: translateY(-24px); opacity: 0; } }
   .switch i { font-style: normal; margin-right: 6px; background: #b3261e; color: #fff; border-radius: 99px; min-width: 21px; padding: 0 6px; font-size: 13px; line-height: 21px; font-weight: 700; display: inline-block; text-align: center; }
   .map .pins.mv .pin { transition: transform 1s linear; } .map .pin.old button { opacity: .5; }
@@ -254,7 +259,7 @@ Object.defineProperty(google.script, 'run', { get: function () {
   });
   window.addEventListener('appinstalled', function () { box.hidden = true; });
 })();
-var VERSION = '3.1';
+var VERSION = '3.3';
 document.getElementById('ver').textContent = 'v' + VERSION;
 document.getElementById('ver').onclick = function () { if (active !== 'adm' && load('mode') !== 'ext') goAdm(); }; // במסך של גורם חוץ הלחיצה לא עושה כלום. // כניסת מפקד גם ממכשיר שכבר מחובר כמתנדב
 var Q = new URLSearchParams(location.search), LINK_EV = /^[0-9a-f]{8}$/.test(Q.get('e') || '') ? Q.get('e') : Q.get('c') === '1' ? 'cmd' : '';
@@ -339,12 +344,15 @@ function ask(text, yes) {
   b.hidden = false; shade();
 }
 function answer(ok) { var f = askYes; askYes = null; document.getElementById('askbox').hidden = true; shade(); if (ok && f) f(); }
-function shade() { document.getElementById('shade').hidden = !askYes && !(active === 'vol' && news.length); }
+// ext: גורם חוץ. led: ראש צוות תחנה, אותו מסך צפייה עם החיבור של המתנדב
+function isX() { return active === 'ext' || active === 'led'; }
+function base_(k) { return k === 'led' ? 'vol' : k; }
+function shade() { document.getElementById('shade').hidden = !askYes && !((active === 'vol' || isX()) && news.length); }
 
 // קריאה לשרת בלחיצת כפתור
 // ev: האירוע שבלשונית של המפקד. volEv: האירוע שהמתנדב בחר
 var ev = LINK_EV === 'cmd' ? '' : LINK_EV, volEv = ev;
-var BY_EVENT = 'adminState openMission closeMission updateAddress goImmediate setLeader decide setStatus reportFor cancelVolunteer stopCall writeTo readFrom broadcast deletePhoto releaseDevice setShortLink addCommander changeCommander setCommanderCode addExternal changeExternal'.split(' ');
+var BY_EVENT = 'adminState leadSet openMission closeMission updateAddress goImmediate setLeader decide setStatus reportFor cancelVolunteer stopCall writeTo readFrom broadcast deletePhoto releaseDevice setShortLink addCommander changeCommander setCommanderCode addExternal changeExternal'.split(' ');
 function call(fn, args, done) {
   if (busy || wait(function () { call(fn, args, done); })) return;
   if (BY_EVENT.indexOf(fn) >= 0) { args = [ev, fn, args]; fn = 'at'; }
@@ -373,17 +381,17 @@ function fail(e) {
     if (waiting()) { waitScreen(); return; }
   } else if (waiting() && /לא תואמים|לא פעילה|נעולה|ננעלה/.test(m)) { save('wait', ''); loginScreen(); }
   if (/ממכשיר אחר, ולכן|נותק על ידי המנהל/.test(m) && active) { // המשתמש נפתח במכשיר אחר: מתנתקים כאן מיד
-    var k = active; lost = 0; save(k, ''); save(k + '_old', ''); save('push_' + k, ''); delete warm[k]; cache = {};
+    var k = base_(active); lost = 0; save(k, ''); save(k + '_old', ''); save('push_' + k, ''); delete warm[k]; cache = {};
     if (k === 'adm') adminLoginScreen(); else if (k === 'ext') extLoginScreen(); else loginScreen();
     error(m); sticky = true; return;
   }
   var out = m.indexOf('קוד מפקד שגוי') >= 0 ? 'adm' : m.indexOf('להזדהות מחדש') < 0 ? '' : active === 'ext' ? 'ext' : 'vol';
   if (out) {
     // תקלה רגעית לא מנתקת: רק אחרי 4 תשובות שליליות ברצף (גורם חוץ: 2) חוזרים למסך הכניסה
-    if (active === out && load(out) && ++lost < (out === 'ext' ? 2 : 4)) { error('החיבור נקטע לרגע. מתחבר שוב...'); return; }
+    if (base_(active) === out && load(out) && ++lost < (out === 'ext' ? 2 : 4)) { error('החיבור נקטע לרגע. מתחבר שוב...'); return; }
     var was = load(out); lost = 0;
     save(out, '');
-    if (was && active === out && !revived[out]) save(out + '_old', was);
+    if (was && base_(active) === out && !revived[out]) save(out + '_old', was);
     if (out === 'adm') { drawNews(); adminLoginScreen(); } else if (out === 'ext') extLoginScreen(); else loginScreen();
   }
   if (/DriveApp|googleapis\.com\/auth|permission|הרשא/i.test(m)) m = 'חסרה הרשאה לשמירת תמונות. בעל המערכת צריך להריץ בגיליון התקנה ראשונית, לאשר את ההרשאה ל-Drive ולפרסם גרסה חדשה.';
@@ -450,7 +458,7 @@ function poll(fn, key, render) {
         if (me === gen && my === seq && !busy && (++bad > 2 || /להזדהות מחדש|קוד מפקד שגוי|ממכשיר אחר, ולכן/.test(String(e && e.message || e)))) fail(e);
         later(4000);
       })
-      .fresh(stamp, key === 'adm' ? ev || (typing() ? 'new' : '') : volEv, fn, load(key), key === 'vol' ? load('adm') : '', load('adm') && !document.hidden ? load('dev') : '');
+      .fresh(stamp, key === 'adm' ? ev || (typing() ? 'new' : '') : volEv, fn, load(base_(key)), key === 'vol' ? load('adm') : '', load('adm') && !document.hidden ? load('dev') : '');
     later(25000); // אם אין תשובה בכלל, בודקים שוב
   }
   tickNow = tick;
@@ -703,14 +711,26 @@ function wazeCheck(m) {
 function intl(p) { return String(p).replace(/\D/g, '').replace(/^0/, '972'); }
 
 // מעבר בין מסך מפקד למסך מתנדב באותו מכשיר
-function goAdm() { boardOn = false; if (wait(goAdm)) return; leave(); seq++; news = []; save('mode', 'adm'); load('adm') ? admStart() : adminLoginScreen(); }
+function goAdm() { boardOn = false; if (wait(goAdm)) return; stopRing(); leave(); seq++; news = []; save('mode', 'adm'); load('adm') ? admStart() : adminLoginScreen(); }
 function goVol() { boardOn = false; if (wait(goVol)) return; leave(); seq++; news = []; save('mode', 'vol'); load('vol') ? volStart() : loginScreen(); }
 // מעבר בין המסכים, למעלה. במסך המתנדב הוא מופיע רק למפקד
 var GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.700 1.700 0 0 0 .34 1.870l.06.06a2 2 0 1 1-2.830 2.830l-.06-.06a1.700 1.700 0 0 0-2.880 1.200V21a2 2 0 1 1-4 0v-.09a1.700 1.700 0 0 0-2.910-1.150l-.06.06a2 2 0 1 1-2.830-2.830l.06-.06A1.700 1.700 0 0 0 3.090 14H3a2 2 0 1 1 0-4h.09a1.700 1.700 0 0 0 1.150-2.910l-.06-.06a2 2 0 1 1 2.830-2.830l.06.06A1.700 1.700 0 0 0 10 3.090V3a2 2 0 1 1 4 0v.09a1.700 1.700 0 0 0 2.910 1.150l.06-.06a2 2 0 1 1 2.830 2.830l-.06.06A1.700 1.700 0 0 0 20.910 10H21a2 2 0 1 1 0 4h-.09a1.700 1.700 0 0 0-1.510 1z"/></svg>';
 // אותה חלונית באותו מקום במסך מתנדב ובמסך מפקד
 function meCard(name, info) { return '<div class="me"><b>' + esc(name) + '</b>' + (info ? '<span>' + esc(info) + '</span>' : '') + '</div>'; }
+// ראש צוות תחנה שאינו מפקד: הלשונית "מסך מפקד" פותחת לו את מסך הצפייה בתחום שלו
+function isLead(s) { return !!(s && s.lead && !s.cmd && !load('adm')); }
+function ledNew(l) { return l.events.reduce(function (n, e) { return n + extNew(e); }, 0); }
+// הוא במסך המתנדב, ומגיע עדכון באירוע שבתחום שלו: צלצול, ומספר באדום על הלשונית
+var ledWas = null;
+function ledWatch(s) {
+  if (still) return;
+  var n = isLead(s) ? ledNew(s.lead) : 0;
+  if (ledWas !== null && n > ledWas && xRing() && Date.now() - rangAt > 6000) play(xRing());
+  ledWas = n;
+}
 function switcher(on, extra, gear) {
-  return (on === 'adm' && state && state.card ? meCard(state.card[0], state.card[1]) : '') + '<div class="topbar">' + (on ? '<div class="switch"><button aria-pressed="' + (on === 'vol') + '"' + (on === 'vol' ? '' : ' onclick="goVol()"') + '>מסך מתנדב</button><button aria-pressed="' + (on === 'adm') + '"' + (on === 'adm' ? '' : ' onclick="goAdm()"') + '>מסך מפקד' + (on === 'vol' && load('adm') && allNew() ? '<i>' + allNew() + '</i>' : '') + '</button></div>' : '') + (extra || '') + (gear ? '<button class="gear" aria-label="הגדרות" title="הגדרות" aria-pressed="' + (view === 'staff' || view === 'mycode') + '" onclick="openSet()">' + GEAR + (state && state.asks && state.asks.length ? '<i>' + state.asks.length + '</i>' : '') + '</button>' : '') + '</div>';
+  var led = on === 'led' || (on === 'vol' && isLead(vstate)), n = on !== 'vol' ? 0 : led ? ledNew(vstate.lead) : load('adm') ? allNew() : 0;
+  return (on === 'adm' && state && state.card ? meCard(state.card[0], state.card[1]) : '') + '<div class="topbar">' + (on ? '<div class="switch"><button aria-pressed="' + (on === 'vol') + '"' + (on === 'vol' ? '' : ' onclick="goVol()"') + '>מסך מתנדב</button><button aria-pressed="' + (on !== 'vol') + '"' + (on !== 'vol' ? '' : ' onclick="' + (led ? 'goLed()' : 'goAdm()') + '"') + '>מסך מפקד' + (n ? '<i>' + n + '</i>' : '') + '</button></div>' : '') + (extra || '') + (gear ? '<button class="gear" aria-label="הגדרות" title="הגדרות" aria-pressed="' + (view === 'staff' || view === 'mycode') + '" onclick="openSet()">' + GEAR + (state && state.asks && state.asks.length ? '<i>' + state.asks.length + '</i>' : '') + '</button>' : '') + '</div>';
 }
 
 /* ----- מתנדב ----- */
@@ -746,9 +766,12 @@ function noWait() { clearTimeout(waitTimer); save('wait', ''); loginScreen(); }
 
 /* ----- גורם חוץ: צפייה בלבד ----- */
 function goExt() { boardOn = false; if (wait(goExt)) return; seq++; news = []; save('mode', 'ext'); load('ext') ? extStart() : extLoginScreen(); }
+function goLed() { boardOn = false; if (wait(goLed)) return; stopRing(); leave(); seq++; news = []; lastX = null; extTab = 'mine'; cache = {}; save('mode', 'led'); ledStart(); }
+function ledStart() { show('<p>טוען...</p>'); xPoll(); }
+function xPoll() { if (load('mode') === 'ext') poll('externalState', 'ext', extRender); else poll('leadState', 'led', extRender); }
 function extStart() { show('<p>טוען...</p>'); poll('externalState', 'ext', extRender); }
 function extLoginScreen() {
-  stopPoll(); active = ''; news = []; drawNews();
+  lastX = null; stopPoll(); active = ''; news = []; drawNews();
   show(backBar('goVol()', 'חזרה') + '<div class="card"><h1>כניסת גורם חוץ</h1><p class="muted">הקוד נשלח אליך ממפקד היחידה.</p>' +
     '<label for="xp">טלפון</label><input id="xp" type="tel" autocomplete="tel">' +
     '<label for="xc">קוד כניסה, 6 ספרות</label><input id="xc" inputmode="numeric" maxlength="6" autocomplete="off">' +
@@ -758,35 +781,77 @@ function extLogin() { enter(function () { call('externalLogin', [val('xp'), val(
 function extOut() { ask('להתנתק מהמכשיר הזה?', function () { google.script.run.withFailureHandler(function () {}).signOut(load('ext')); save('ext', ''); goVol(); }); }
 function goExtEv(id) {
   if (busy) return;
-  volEv = id; seq++; sticky = false; error('');
-  fromCache(id, null, extRender);
-  poll('externalState', 'ext', extRender);
+  boardOn = false; volEv = id; seq++; sticky = false; error('');
+  still = true; try { fromCache(id, shownOf[active], extRender); } finally { still = false; }
+  xPoll();
 }
 function wazeBtn(m) {
   return '<a class="btn" href="' + esc(waze(m, m.nav)) + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 21l8-4 8 4z"/></svg>ניווט ב-Waze</a>';
 }
-var extTab = 'mine';
-function setExtTab(t) { extTab = t; extRender(shownOf.ext); }
-function extRender(s) {
-  shownOf.ext = s;
-  var m = s.mission, h = '<div class="me"><b>' + esc(s.name) + '</b>' + (s.role ? '<span>' + esc(s.role) + '</span>' : '') + '</div>';
-  var out = '<button class="light" onclick="extOut()">התנתקות</button>';
-  h += '<div class="duo main">' + boardBtn(s, boardOn) + '</div>';
-  if (boardOn) { show(h + boardView(s) + out); return; }
-  if (!m) { show(h + '<div class="card none"><h1>אין אירועים פתוחים</h1><p>הדף מתרענן לבד.</p></div>' + out); return; }
-  volEv = m.id; cache[m.id] = s;
-  h += '<div class="tabs" role="tablist" aria-label="אירועים פתוחים">' + s.events.map(function (e) {
-    return tab(e.id === m.id, "goExtEv('" + esc(e.id) + "')", e.address, e.title);
-  }).join('') + '</div>';
-  // מה כבר נקרא בעדכונים נשמר במכשיר
-  var ups = m.updates || [], was = {};
-  try { was = JSON.parse(load('seenX') || '{}'); } catch (e) {}
-  if (extTab === 'all' && !document.hidden && was[m.id] !== ups.length) {
-    was[m.id] = ups.length;
-    Object.keys(was).forEach(function (k) { if (!s.events.some(function (e) { return e.id === k; })) delete was[k]; });
-    save('seenX', JSON.stringify(was));
+var extTab = 'mine', lastX = null;
+// כמה עדכונים כבר נקראו בכל אירוע. נשמר במכשיר
+function seenX() { try { return JSON.parse(load('seenX') || '{}'); } catch (e) { return {}; } }
+function sawX(id, n) {
+  var was = seenX(), live = lastX ? lastX.events : [];
+  if (was[id] === n) return;
+  was[id] = n;
+  Object.keys(was).forEach(function (k) { if (k !== id && !live.some(function (e) { return e.id === k; })) delete was[k]; });
+  save('seenX', JSON.stringify(was));
+}
+function extNew(e) { return Math.max(0, (e.updates || 0) - (seenX()[e.id] || 0)); }
+// חלון וצלצול לגורם חוץ, בכל מסך שבו הוא נמצא: אירוע חדש, יציאה מיידית, עדכון מהמפקד, הודעה בלוח וסגירת אירוע
+function extWatch(s) {
+  if (still) return;
+  var old = lastX, fresh = [], ring = false;
+  lastX = { events: s.events.map(function (e) { return { id: e.id, title: e.title, address: e.address, kind: e.kind, updates: e.updates || 0 }; }), board: s.board || 0 };
+  if (old) {
+    s.events.forEach(function (e) {
+      var b = old.events.filter(function (x) { return x.id === e.id; })[0], where = e.title + ', ' + e.address, k = b ? (e.updates || 0) - b.updates : 0;
+      if (!b) { fresh.push({ ev: e.id, head: 'נפתח אירוע חדש', text: where }); return; }
+      if (b.kind !== e.kind && e.kind === 'יציאה מיידית') fresh.push({ ev: e.id, head: 'האירוע עבר ליציאה מיידית', text: where });
+      if (k > 0) {
+        ring = true;
+        if (boardOn || extTab !== 'all' || !s.mission || s.mission.id !== e.id) fresh.push({ ev: e.id, up: e.updates, head: k > 1 ? k + ' עדכונים חדשים' : 'עדכון חדש מהמפקד', text: (s.events.length > 1 ? where + ': ' : '') + e.update });
+      }
+    });
+    old.events.forEach(function (e) {
+      if (s.events.some(function (x) { return x.id === e.id; })) return;
+      news = news.filter(function (x) { return x.ev !== e.id; });
+      fresh.push({ head: 'האירוע נסגר', text: e.title + ', ' + e.address });
+    });
+    if ((s.board || 0) > old.board) { ring = true; if (!boardOn) fresh.push({ board: 1, head: 'לוח מודעות', text: 'הודעה חדשה מהמנהל' }); }
   }
-  var fresh = Math.max(0, ups.length - (was[m.id] || 0));
+  if (fresh.length || ring) {
+    news = news.concat(fresh).slice(-4);
+    if (ringKind()) play(ringKind());
+    try { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch (e) {}
+  }
+  drawNews();
+}
+function extNext() { return news.filter(function (x) { return x.ev || x.board; }).pop(); }
+function extOpen() {
+  var x = extNext(); if (busy || !x) return;
+  clearNews();
+  if (x.board) { if (!boardOn) openBoard(); return; }
+  extTab = x.up ? 'all' : 'mine'; goExtEv(x.ev); window.scrollTo(0, 0);
+}
+function setExtTab(t) { extTab = t; extRender(shownOf[active]); }
+function extRender(s) {
+  if (s.gone) { goVol(); return; } // המינוי הוסר: חוזרים למסך המתנדב
+  shownOf[active] = s; extWatch(s);
+  var m = s.mission, h = '<div class="me"><b>' + esc(s.name) + '</b>' + (s.role ? '<span>' + esc(s.role) + '</span>' : '') + '</div>';
+  var out = ringCard() + (active === 'led' ? '' : '<button class="light" onclick="extOut()">התנתקות</button>');
+  if (active === 'led') h += switcher('led');
+  h += '<div class="duo main">' + boardBtn(s, boardOn) + '</div>';
+  // מה שמוצג עכשיו על המסך נחשב שנקרא
+  if (m && !boardOn && extTab === 'all' && !document.hidden) sawX(m.id, (m.updates || []).length);
+  var tabs = !s.events.length ? '' : '<div class="tabs" role="tablist" aria-label="אירועים פתוחים">' + s.events.map(function (e) {
+    return tab(!boardOn && m && e.id === m.id, "goExtEv('" + esc(e.id) + "')", e.address, e.title, extNew(e));
+  }).join('') + '</div>';
+  if (boardOn) { show(h + tabs + boardView(s) + out); return; }
+  if (!m) { show(h + '<div class="card none"><h1>אין אירועים פתוחים' + (active === 'led' ? ' בתחום שלך' : '') + '</h1><p>הדף מתרענן לבד.</p></div>' + out); return; }
+  volEv = m.id; cache[m.id] = s; h += tabs;
+  var ups = m.updates || [], fresh = Math.max(0, ups.length - (seenX()[m.id] || 0));
   h += '<div class="duo"><button aria-pressed="' + (extTab !== 'all') + '" onclick="setExtTab(\'mine\')">פרטי אירוע</button><button aria-pressed="' + (extTab === 'all') + '" onclick="setExtTab(\'all\')">עדכונים' + (fresh ? '<i>' + fresh + '</i>' : '') + '</button></div>';
   if (extTab === 'all') { show(h + '<div class="wa-box"><div class="hd"><b>עדכונים מהמפקדים</b></div>' + updatesChat(ups, 'vol', 'ch_ext') + '</div>' + out); return; }
   h += '<div class="card">' + topline(m) + facts(m) + crew(m.commander, m.leader) + wazeBtn(m) + '</div>';
@@ -961,9 +1026,9 @@ function setVolTab(t) { volTab = t; volRender(vstate); }
 function volRender(s) {
   vstate = shownOf.vol = s;
   if (s.mission) cache[s.mission.id] = s;
-  var h = meCard(s.name, 'תעודה ' + s.pass) + (s.cmd || load('adm') ? switcher('vol') : '') + '<div class="duo main"><button onclick="openMine()">האירועים שלי</button>' + boardBtn(s, boardOn) + '</div>';
+  var h = meCard(s.name, 'תעודה ' + s.pass) + (s.cmd || s.lead || load('adm') ? switcher('vol') : '') + '<div class="duo main"><button onclick="openMine()">האירועים שלי</button>' + boardBtn(s, boardOn) + '</div>';
   var m = s.mission, r = s.report;
-  watchVol(s.events);
+  ledWatch(s); watchVol(s.events);
   if (boardOn) { geoMsg = ''; show(h + boardView(s)); return; }
   if (!m) { geoMsg = ''; show(h + '<div class="card none"><h1>אין אירועים פתוחים</h1><p>הדף מתרענן לבד.</p></div>', true); return; }
   missionId = m.id;
@@ -1177,7 +1242,7 @@ function search() {
   if (!q) return;
   var t = q.value.trim(), shown = 0;
   app.querySelectorAll('[data-find]').forEach(function (e) {
-    var none = e.getAttribute('data-st') === 'all none';
+    var st = e.getAttribute('data-st'), none = st === 'all none' || st === 'no rej'; // מי שנדחה מוצג רק בלחיצה על "נדחו" או בחיפוש
     // חיפוש מתוך "הוזנקו" מחפש בכל המתנדבים, גם אלה שכבר הגיבו
     var by = pick === 'all' && t ? '' : pick;
     var ok = (by ? true : !none || !!t) && (!by || e.getAttribute('data-st').split(' ').indexOf(by) >= 0) && (!t || e.getAttribute('data-find').indexOf(t) >= 0);
@@ -1329,7 +1394,7 @@ function dashboard(s) {
   }).forEach(function (i) {
     var p = people[i], x = status(p), lead = p.approval === 'מאושר' && (' ' + m.leader + ' ').indexOf(' ' + p.token + ' ') >= 0, off = p.approval === 'בוטל';
     var ok = p.approval === 'מאושר', zam = p.availability === 'זמין';
-    h += '<div class="card" data-st="' + (p.personal ? 'rep' : x[0] + (x[0] === 'ok' ? ' wait' : '')) + '" data-find="' + esc([p.name, p.pass, p.city].join(' ')) + '"><div class="vtop"><div>' + nameLink(p) + (lead ? ' <span class="pill p-wait">★ ראש צוות</span>' : '') +
+    h += '<div class="card"' + (x[1] === 'נדחה' ? ' hidden' : '') + ' data-st="' + (p.personal ? 'rep' : x[0] + (x[0] === 'ok' ? ' wait' : x[1] === 'נדחה' ? ' rej' : '')) + '" data-find="' + esc([p.name, p.pass, p.city].join(' ')) + '"><div class="vtop"><div>' + nameLink(p) + (lead ? ' <span class="pill p-wait">★ ראש צוות</span>' : '') +
       '<div class="muted">תעודה ' + esc(p.pass) + (p.city ? ' · ' + esc(p.city) : '') + '</div></div><span class="pill p-' + x[0] + '">' + x[1] + '</span></div>' +
       '<div class="muted">מפקד האירוע: ' + esc(String(m.commander || '').split(',')[0]) + (p.approver ? '<br>' + esc(p.approver) + (ok ? ' אישר' : off ? ' ביטל' : ' דחה') : '') + '</div>' + (p.other ? '<div class="other">פעיל גם באירוע אחר: ' + esc(p.other) + '</div>' : '') +
       '<div class="contact"><a class="tel" href="tel:' + esc(p.phone) + '">' + esc(p.phone) + '</a><a class="wa" href="https://wa.me/' + intl(p.phone) +
@@ -1364,7 +1429,7 @@ var KEYS = ['available', 'departed', 'arrived', 'finished'], KNAMES = ['זמין
 function tap(i, k) {
   var p = people[i], full = [p.availability === 'זמין', p.departed, p.arrived, p.finished][k];
   if (k === 3 && !full && !p.arrived && !p.departed) { error('קודם לוחצים על יצא או על הגיע, ואז על סיים.'); return; }
-  var q = k === 3 && !full && !p.arrived ? p.name + ' לא דיווח הגעה. לסמן סיום בלי הגעה? הוא יוכל לכתוב דו״ח אישי, ולא ייספר בדו״ח הסיום.' :
+  var q = k === 3 && !full && !p.arrived ? p.name + ' לא דיווח הגעה. לסמן סיום בלי הגעה? הוא יופיע בדו״ח הסיום. אם הוא לא אמור להופיע שם, לוחצים במקום זה על "בטל (אין צורך)".' :
     full ? (k ? 'למחוק ל' + p.name + ' את השעה של "' + KNAMES[k] + '"' + (k < 3 ? ' ואת השלבים שאחריה?' : '?') : 'לסמן ש' + p.name + ' לא זמין?') : '';
   if (q) ask(q, function () { tapNow(p, k, full); }); else tapNow(p, k, full);
 }
@@ -1430,12 +1495,12 @@ var people = [], current = null;
 // דף ההגדרות, מגלגל השיניים. הניהול מופיע רק אצל המנהל הכללי, ושאר המפקדים רואים את הקוד והצלצול שלהם
 var setTab = '';
 function openSet() { var open = view === 'staff' || view === 'mycode'; setTab = ''; if (!open) error(''); setView(open ? 'manage' : 'staff'); window.scrollTo(0, 0); }
-function openPart(t) { setTab = t; if (t === 'who') { whoList = null; whoLoad('alertList'); } error(''); setView(t === 'mycode' ? 'mycode' : 'staff'); window.scrollTo(0, 0); }
+function openPart(t) { setTab = t; if (t === 'lead') { openRow = ''; leadLoad(); } if (t === 'who') whoPick = ''; if (t === 'who') { whoList = null; whoLoad('alertList'); } error(''); setView(t === 'mycode' ? 'mycode' : 'staff'); window.scrollTo(0, 0); }
 // כפתור חזרה שנשאר למעלה גם כשגוללים
 /* לוח מודעות: המנהל הכללי מפרסם, וכולם קוראים ומאשרים. בלי התראות */
 var boardPush = false, boardOn = false, board = null, boardStars = null, boardWho = '', LEVELS = ['רגיל', 'חשוב', 'דחוף', 'חגיגי'];
 function boardBtn(s, on) { return '<button aria-pressed="' + on + '" onclick="openBoard()">לוח מודעות' + (s.board ? '<i>' + s.board + '</i>' : '') + '</button>'; }
-function boardDraw() { if (active === 'adm') admRender(state); else if (active === 'ext') extRender(shownOf.ext); else if (active === 'vol') volRender(vstate); }
+function boardDraw() { if (active === 'adm') admRender(state); else if (isX()) extRender(shownOf[active]); else if (active === 'vol') volRender(vstate); }
 function boardOpen() { return active === 'adm' ? view === 'board' : boardOn; }
 function openBoard() {
   if (busy) return;
@@ -1460,16 +1525,16 @@ function boardLoad() {
   if (boardBusy) return;
   var k = active; boardBusy = true;
   google.script.run.withSuccessHandler(function (x) { boardBusy = false; if (k === active && boardOpen()) boardSet(x); })
-    .withFailureHandler(function (e) { boardBusy = false; if (k === active && boardOpen()) { fail(e); sticky = true; } }).boardList(k, load(k));
+    .withFailureHandler(function (e) { boardBusy = false; if (k === active && boardOpen()) { fail(e); sticky = true; } }).boardList(base_(k), load(base_(k)));
 }
 // המספר באדום מתעדכן מיד, גם בעותקים השמורים של שאר האירועים
 function boardSet(x) {
   board = x.posts; boardStars = x.stars;
-  var n = board.filter(function (p) { return !p.read; }).length, s = active === 'adm' ? state : active === 'ext' ? shownOf.ext : vstate;
+  var n = board.filter(function (p) { return !p.read; }).length, s = active === 'adm' ? state : isX() ? shownOf[active] : vstate;
   s.board = n; Object.keys(cache).forEach(function (k) { cache[k].board = n; });
   boardDraw();
 }
-function boardAck(id) { call('boardRead', [active, load(active), id], boardSet); }
+function boardAck(id) { call('boardRead', [base_(active), load(base_(active)), id], boardSet); }
 function boardPost() { var t = val('bt'); if (!t) { error('ההודעה ריקה.'); return; } call('boardAdd', [load('adm'), t, val('bl'), boardPush], function (x) { boardPush = false; document.getElementById('bt').value = ''; document.getElementById('bl').value = LEVELS[0]; boardSet(x); }); }
 function boardDel(id) { ask('למחוק את ההודעה מהלוח? היא תיעלם אצל כולם.', function () { call('boardDelete', [load('adm'), id], boardSet); }); }
 function boardNames(id) { boardWho = boardWho === id ? '' : id; boardDraw(); }
@@ -1526,11 +1591,12 @@ function settings(s) {
   if (setTab === 'ring') return top + back + ringCard();
   if (s.owner && setTab === 'staff') return top + back + staffView(s);
   if (s.owner && setTab === 'ext') return top + back + externalsView(s);
+  if (s.owner && setTab === 'lead') return top + back + leadView(s);
   if (s.owner && setTab === 'link') return top + back + linkCard(s);
   if (s.owner && setTab === 'who') return top + back + whoView();
   if (s.owner && setTab === 'dev') return top + back + devView(s);
   function b(t, name) { return '<button class="light" onclick="openPart(\'' + t + '\')">' + name + '</button>'; }
-  return top + backBar('openSet()', 'חזרה') + '<div class="card menu"><h1>הגדרות</h1>' + b('mycode', 'הקוד האישי שלי') + (s.owner ? b('staff', 'מפקדים וקודים') + b('ext', 'גורמי חוץ') + b('who', 'מי מקבל התראות') + b('dev', 'בקשות כניסה' + (s.asks.length ? '<i>' + s.asks.length + '</i>' : '')) : '') + b('ring', 'צלצול') + '</div>';
+  return top + backBar('openSet()', 'חזרה') + '<div class="card menu"><h1>הגדרות</h1>' + b('mycode', 'הקוד האישי שלי') + (s.owner ? b('staff', 'מפקדים וקודים') + b('lead', 'ראשי צוותים') + b('ext', 'גורמי חוץ') + b('who', 'מי מקבל התראות') + b('dev', 'בקשות כניסה' + (s.asks.length ? '<i>' + s.asks.length + '</i>' : '')) : '') + b('ring', 'צלצול') + '</div>';
 }
 // שורה קצרה לכל אדם. "ניהול" פותח את שאר הפעולות שלו, אחד בכל פעם
 var openRow = '';
@@ -1594,12 +1660,17 @@ function whoView() {
   // נכנס לאפליקציה = פתח אותה מהסמל שבמסך הבית. חיבור מהדפדפן בלבד לא נחשב
   function rank(r) { return r.s === 'block' ? 0 : r.s === 'off' ? 1 : r.got === 0 ? 2 : 3; }
   function pick(f) { return x.list.filter(f).map(function (r, i) { return [rank(r), i, r]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (a) { return a[2]; }); }
-  var inn = pick(function (r) { return r.s !== 'out' && r.app === 'a'; }), web = pick(function (r) { return r.s !== 'out' && r.app === 'b'; }), dim = pick(function (r) { return r.s !== 'out' && !r.app; }), out = x.list.filter(function (r) { return r.s === 'out'; });
-  function n(k) { return inn.filter(function (r) { return r.s === k; }).length; }
+  // כל מתנדב נמצא בקבוצה אחת בלבד. מי שחסם נמצא רק בחסומים, גם אם נכנס מהסמל או מהדפדפן
+  function kind(r) { return r.s === 'out' ? 'out' : r.s === 'block' ? 'block' : r.app === 'b' ? 'web' : r.app !== 'a' ? 'dim' : r.s === 'on' ? 'on' : 'off'; }
+  var G = { on: ['באפליקציה, מקבלים התראות', 'here', 'נכנסו מהסמל שבמסך הבית, וההתראות פועלות.'], off: ['באפליקציה, לא מקבלים התראות', 'wait', 'נכנסו מהסמל שבמסך הבית, אבל עוד לא לחצו "הפעלת התראות".'],
+    block: ['חסומים בהגדרות הטלפון', 'bad', 'ההתראות חסומות בהגדרות. אי אפשר לפתוח חסימה מרחוק. הכפתור שולח בוואטסאפ את השלבים.'], web: ['נכנסו מהדפדפן', 'way', 'התחברו בלי קיצור דרך במסך הבית. הכפתור שולח הסבר איך להוסיף.'],
+    out: ['לא מחוברים', 'done', 'עוד לא נכנסו, או שהתנתקו.'], dim: ['טרם נבדקו', 'done', 'מחוברים, אבל עוד לא פתחו את האפליקציה מאז העדכון. ברגע שיפתחו, הם יעברו לבד לרשימה הנכונה.'] }, L = {};
+  Object.keys(G).forEach(function (k) { L[k] = pick(function (r) { return kind(r) === k; }); });
+  // בפתיחה: קודם מי שצריך לפנות אליו
+  if (!whoPick || (whoPick === 'dim' && !L.dim.length)) whoPick = ['block', 'off', 'web', 'dim', 'on'].filter(function (k) { return L[k].length; })[0] || 'out';
   h += '<button onclick="drill()">בדיקת התראה לכולם</button><p class="muted">כולם מקבלים עכשיו: "בדיקת התראות. אין אירוע". התוצאה מופיעה כאן ליד כל שם. היא מראה שההתראה הגיעה לטלפון, ולא אם שמעו אותה. הרשימה מתעדכנת לבד כל 2 שניות.</p>' +
     (x.drill ? '<p class="status">בדיקה אחרונה, ' + esc(x.drill) + ': הגיעה ל-' + ok.length + ' מתוך ' + sent.length + '</p>' : '') +
-    '<div class="steps"><div class="step s-here">פעילות<b>' + n('on') + '</b></div><div class="step s-way">חסמו<b>' + n('block') + '</b></div><div class="step s-free">לא הפעילו<b>' + n('off') + '</b></div><div class="step s-done">לא נכנסו<b>' + (web.length + out.length) + '</b></div></div>' +
-    (dim.length ? '<p class="muted">ועוד ' + dim.length + ' שטרם נבדקו, בהמשך הדף.</p>' : '') + '</div>';
+    '</div><div class="who">' + Object.keys(G).filter(function (k) { return k !== 'dim' || L.dim.length; }).map(function (k) { return '<button class="w-' + G[k][1] + '" aria-pressed="' + (whoPick === k) + '" onclick="whoSet(\'' + k + '\')"><b>' + L[k].length + '</b><span>' + G[k][0] + '</span></button>'; }).join('') + '</div>';
   function row(r, pill, send, text) {
     return '<div class="mini"><div class="ln"><div class="pname"><div><b>' + esc(r.name) + '</b> <small>תעודה ' + esc(r.pass) + ({ i: ' · אייפון', a: ' · אנדרואיד' }[r.st.charAt(1)] || '') + '</small></div>' + pill + '</div>' +
       (send ? '<a class="btn green" href="https://wa.me/' + intl(r.phone) + '?text=' + encodeURIComponent(text) + '">' + send + '</a>' : '') + '</div></div>';
@@ -1608,14 +1679,36 @@ function whoView() {
   function state(r) { return r.s === 'block' ? tag('חסם את ההתראות', true) : r.s === 'off' ? tag('לא הפעיל התראות', true) : r.got === 0 ? tag('הבדיקה לא הגיעה', true) : tag(r.got ? 'הבדיקה הגיעה ✓' : 'ההתראות פעילות'); }
   function full(r) { return row(r, state(r), r.s === 'block' ? 'פתיחת חסימה' : r.s === 'off' ? 'שליחת הסבר' : '', whoText(r)); }
   var home = '\n\nבאייפון, ב-Safari: לוחצים על שיתוף, ואז "הוספה למסך הבית".\nבאנדרואיד, ב-Chrome: לוחצים על שלוש הנקודות, ואז "הוספה למסך הבית" או "התקנת האפליקציה".\n\nאחר כך נכנסים מהסמל החדש, עם מספר הטלפון ומספר תעודת המעבר:\n' + APP_URL;
-  return h + '<div class="card"><h1>נכנסו לאפליקציה (' + inn.length + ')</h1>' + (inn.length ? inn.map(full).join('') +
-      (n('block') ? '<p class="muted">אי אפשר לפתוח חסימה מרחוק. הכפתור שולח למתנדב בוואטסאפ את השלבים.</p>' : '') : '<p>אף אחד עדיין.</p>') + '</div>' +
-    '<div class="card"><h1>לא נכנסו לאפליקציה (' + (web.length + out.length) + ')</h1>' +
-    (web.length ? '<p class="status">התחברו מהדפדפן, בלי סמל במסך הבית (' + web.length + ')</p>' + web.map(function (r) { return row(r, state(r), 'שליחת הסבר', 'שלום ' + r.name + ',\nהתחברת לאפליקציית אח״י הזנקות דרך הדפדפן. צריך להוסיף אותה למסך הבית ולהיכנס מהסמל.' + home); }).join('') : '') +
-    (out.length ? '<p class="status" style="margin-top:18px">לא התחברו בכלל (' + out.length + ')</p>' + out.map(function (r) { return row(r, '', 'שליחת קישור', 'שלום ' + r.name + ',\nעוד לא נכנסת לאפליקציית אח״י הזנקות של יחידת אח״י מחוז מרכז.' + home); }).join('') : '') +
-    (web.length + out.length ? '' : '<p>כולם נכנסו.</p>') + '</div>' +
-    (dim.length ? '<div class="card"><h1>טרם נבדקו (' + dim.length + ')</h1><p class="muted">מחוברים, אבל עוד לא פתחו את האפליקציה מאז העדכון, ולכן לא ידוע אם יש להם סמל במסך הבית. ברגע שיפתחו, הם יעברו לבד לרשימה הנכונה.</p>' + dim.map(full).join('') + '</div>' : '');
+  function one(r) {
+    if (whoPick === 'web') return row(r, state(r), 'שליחת הסבר', 'שלום ' + r.name + ',\nהתחברת לאפליקציית אח״י הזנקות דרך הדפדפן. צריך להוסיף אותה למסך הבית ולהיכנס מהסמל.' + home);
+    if (whoPick === 'out') return row(r, '', 'שליחת קישור', 'שלום ' + r.name + ',\nעוד לא נכנסת לאפליקציית אח״י הזנקות של יחידת אח״י מחוז מרכז.' + home);
+    return full(r);
+  }
+  return h + '<div class="card"><h1>' + G[whoPick][0] + ' (' + L[whoPick].length + ')</h1><p class="muted">' + G[whoPick][2] + '</p>' + (L[whoPick].map(one).join('') || '<p>אין כאן אף אחד.</p>') + '</div>';
 }
+var whoPick = '';
+function whoSet(k) { whoPick = k; admRender(state); }
+// ראשי צוותים: שורה לכל תחום תחנה
+var leadList = null;
+function leadLoad() { google.script.run.withSuccessHandler(function (x) { leadList = x; if (active === 'adm' && setTab === 'lead') admRender(state); }).withFailureHandler(function (e) { fail(e); sticky = true; }).leadNames(load('adm')); }
+function leadView(s) {
+  var by = {}; (s.leads || []).forEach(function (l) { by[l.station] = l; });
+  return '<div class="card"><h1>ראשי צוותים</h1><p class="muted">לכל תחום תחנה ממנים ראש צוות מתוך המתנדבים. הוא נכנס כרגיל, בלי קוד נוסף, ומופיעה אצלו הלשונית "מסך מפקד" עם כל האירועים בתחום שלו, גם אם לא יצא אליהם. הוא רואה את פרטי האירוע, העדכונים ומי בדרך או בזירה, ולא יכול לשנות כלום.</p>' +
+    AREAS.map(function (a, i) {
+      var l = by[a[0]], k = 'l' + i, open = openRow === k;
+      return '<div class="mini' + (open ? ' open' : '') + '"><div class="ln"><div class="pname"><div><b>' + esc(a[0]) + '</b> <small>' + (a[1] === a[0] ? '' : 'מרחב ' + esc(a[1])) + '</small></div><span>' + (l ? '<b>' + esc(l.name) + '</b> · ' + esc(l.desc) + (!l.pass ? '<br>כבר לא ברשימת המתנדבים' : l.on ? '' : '<br>עוד לא מחובר לאפליקציה') : 'עוד לא מונה') + '</span></div>' +
+        '<button class="light" aria-expanded="' + open + '" onclick="rowOpen(\'' + k + '\')">' + (open ? 'סגירה' : l ? 'עריכה' : 'מינוי') + '</button></div>' + (!open ? '' : '<div class="more">' + (!leadList ? '<p>טוען את רשימת המתנדבים...</p>' :
+        '<label for="lv' + i + '">מתנדב</label><select id="lv' + i + '" onchange="leadPick(' + i + ')"><option value="">בחירה</option>' + leadList.map(function (v) { return '<option value="' + esc(v.pass) + '"' + (l && l.pass === v.pass ? ' selected' : '') + '>' + esc(v.name) + ' · ' + esc(v.pass) + '</option>'; }).join('') + '</select>' +
+        '<label for="ln' + i + '">השם שיוצג</label><input id="ln' + i + '" maxlength="60" value="' + esc(l ? l.name : '') + '"><label for="ld' + i + '">תיאור</label><input id="ld' + i + '" maxlength="80" value="' + esc(l ? l.desc : 'ראש צוות ' + a[0]) + '">' +
+        '<button class="green" onclick="leadSave(' + i + ')">שמירה</button>' + (l ? '<button class="stop" onclick="leadDrop(' + i + ')">הסרה מראש צוות</button>' : '')) + '</div>') + '</div>';
+    }).join('') + '</div>';
+}
+function leadPick(i) { var p = val('lv' + i), v = leadList.filter(function (x) { return x.pass === p; })[0]; document.getElementById('ln' + i).value = v ? v.name : ''; }
+function leadSave(i) {
+  var p = val('lv' + i); if (!p) { error('בוחרים מתנדב.'); return; }
+  call('leadSet', [load('adm'), AREAS[i][0], p, val('ln' + i), val('ld' + i)], function (s) { openRow = ''; admRender(s); });
+}
+function leadDrop(i) { ask('להסיר את ראש הצוות של ' + AREAS[i][0] + '? הוא יישאר מתנדב רגיל.', function () { call('leadSet', [load('adm'), AREAS[i][0], '', '', ''], function (s) { openRow = ''; admRender(s); }); }); }
 function staffView(s) {
   var h = '<div class="card"><h1>מפקדים וקודים</h1><p class="muted">לכל מפקד קוד אישי. שולחים לו אותו בפרטי בלבד.</p>';
   s.staff.forEach(function (c, i) {
@@ -1740,7 +1833,14 @@ var player = null, ringUrl = {}, unlocked = false, news = [], ctx = null, source
 // הרועש במיוחד פתוח רק למי שהשרת סימן: 1 = אפשר לבחור, 2 = זה הצלצול שלו עד שיבחר אחר
 function ringKind() {
   if (active === 'vol') return 'dingdong';
-  var k = load('ring'), l = state && state.loud;
+  if (isX()) return xRing();
+  return cmdKind();
+}
+// גורם חוץ וראש צוות תחנה בוחרים מכל הצלצולים
+function xRing() { var x = load('ringX'); return x === 'off' ? '' : RINGS[x] ? x : 'dingdong'; }
+// הצלצול שהמפקד בחר. נשמר גם כשהוא במסך המתנדב
+function cmdKind() {
+  var k = load('ring'), l = state ? state.loud : +load('loud');
   return k === 'off' ? '' : RINGS[k] && (k !== 'loud' || l !== 0) ? k : l === 2 ? 'loud' : 'dingdong';
 }
 function dataUrl(kind) {
@@ -1752,16 +1852,26 @@ function dataUrl(kind) {
   return ringUrl[kind];
 }
 function ringMsg(t) { var e = document.getElementById('ringmsg'); if (e) e.textContent = t; }
-// חייב לרוץ בתוך לחיצה: פותח את ערוץ השמע השני, למקרה שנגן השמע הרגיל חסום
-function openCtx() {
+// ambient: לא נוגע במוזיקה שמתנגנת בטלפון. playback: צלצול של אירוע, נשמע גם מעל מוזיקה וגם במצב שקט
+function sound_(t) { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} }
+function calm() { sound_('ambient'); try { if (ctx && ctx.state === 'running') ctx.suspend(); } catch (e) {} }
+// בנגיעה במסך מקבלים מהטלפון רשות לצלצל אחר כך, בלי להשמיע כלום ובלי לעצור שירים
+var primed = false;
+function prime() {
+  if (primed || source || (player && !player.paused)) return;
+  primed = true; sound_('ambient');
   try {
-    if (navigator.audioSession) navigator.audioSession.type = 'playback';
-    var C = window.AudioContext || window.webkitAudioContext;
-    if (C && !ctx) ctx = new C();
-    if (ctx && ctx.state !== 'running') ctx.resume().then(function () { unlocked = true; drawNews(); }, function () {});
-  } catch (e) {}
+    if (!player) { player = new Audio(); player.setAttribute('playsinline', ''); }
+    player.src = dataUrl('none'); player.load();
+    var C = window.AudioContext || window.webkitAudioContext, my = turn;
+    if (!C) { unlocked = true; drawNews(); return; }
+    if (!ctx) ctx = new C();
+    ctx.resume().then(function () { unlocked = true; drawNews(); if (my === turn) calm(); }, function () { primed = false; });
+  } catch (e) { primed = false; }
 }
-function stopRing() {
+document.addEventListener('visibilitychange', function () { if (document.hidden) primed = false; });
+function stopRing() { halt(); calm(); }
+function halt() {
   turn++;
   if (player) player.pause();
   if (source) { try { source.stop(); } catch (e) {} source = null; }
@@ -1770,11 +1880,11 @@ function playCtx(kind, why) {
   if (kind === 'none') return;
   if (!ctx) { unlocked = false; drawNews(); ringMsg('הצליל נחסם בדפדפן (' + why + ')'); return; }
   var my = turn;
-  Promise.resolve(ctx.state === 'running' ? 0 : ctx.resume()).then(function () {
+  Promise.resolve(ctx.resume()).then(function () {
     if (my !== turn) return;
     var b = ringWav(kind), v = new DataView(b.buffer), n = (b.length - 44) / 2, buf = ctx.createBuffer(1, n, 22050), d = buf.getChannelData(0);
     for (var i = 0; i < n; i++) d[i] = v.getInt16(44 + i * 2, true) / 32768;
-    source = ctx.createBufferSource(); source.buffer = buf; source.connect(ctx.destination); source.start();
+    source = ctx.createBufferSource(); source.buffer = buf; source.connect(ctx.destination); source.onended = function () { if (my === turn) { source = null; calm(); } }; source.start();
     unlocked = true; drawNews(); ringMsg('מצלצל עכשיו (ערוץ 2)');
   }).catch(function (e) { ringMsg('הצליל נחסם בדפדפן (' + why + ', ' + e.name + ')'); });
   if (ctx.state !== 'running') { unlocked = false; drawNews(); }
@@ -1782,11 +1892,13 @@ function playCtx(kind, why) {
 // מנסה קודם נגן רגיל, ואם לא התחיל להשמיע תוך שנייה עובר לערוץ השני
 function play(kind) {
   if (kind !== 'soft' && kind !== 'none') rangAt = Date.now();
-  stopRing();
+  halt(); sound_(kind === 'soft' ? 'ambient' : 'playback');
+  if (kind === 'soft' && ctx) { playCtx(kind, 'soft'); return; } // צליל עדכון קטן מתנגן יחד עם המוזיקה
   var my = turn, done = false;
   function other(why) { if (done || my !== turn) return; done = true; player.pause(); playCtx(kind, why); }
   if (!player) { player = new Audio(); player.setAttribute('playsinline', ''); }
   player.src = dataUrl(kind);
+  player.onended = function () { if (my === turn) calm(); };
   player.onplaying = function () {
     if (done || my !== turn) return;
     done = true; unlocked = true; drawNews();
@@ -1800,15 +1912,14 @@ function play(kind) {
 }
 // הדפדפן מרשה להשמיע צליל רק אחרי נגיעה אחת בדף
 document.addEventListener('click', function () {
-  if (!ringKind() || (active !== 'vol' && !load('adm'))) return;
-  openCtx();
-  if (!unlocked) play('none');
+  if (!ringKind() || (active !== 'vol' && !isX() && !load('adm'))) return;
+  prime();
 }, true);
-function setRing(k) { save('ring', k || 'off'); if (k) play(k); else stopRing(); drawNews(); }
+function setRing(k) { save(isX() ? 'ringX' : 'ring', k || 'off'); if (k) play(k); else stopRing(); drawNews(); }
 function ringCard() {
   var k = ringKind();
   return '<div class="ring"><div><label for="rk">צלצול</label><select id="rk" data-live onchange="setRing(this.value)">' +
-    Object.keys(RINGS).filter(function (x) { return x !== 'loud' || state && state.loud; }).map(function (x) { return '<option value="' + x + '"' + (x === k ? ' selected' : '') + '>' + RINGS[x] + '</option>'; }).join('') +
+    Object.keys(RINGS).filter(function (x) { return x !== 'loud' || isX() || state && state.loud; }).map(function (x) { return '<option value="' + x + '"' + (x === k ? ' selected' : '') + '>' + RINGS[x] + '</option>'; }).join('') +
     '<option value=""' + (k ? '' : ' selected') + '>בלי צלצול</option></select>' +
     '<button class="light" onclick="if (ringKind()) play(ringKind())">השמעה</button></div>' +
     '<p>נשמע רק כשהדף פתוח והמסך דולק. <span id="ringmsg" aria-live="polite"></span></p></div>';
@@ -1896,7 +2007,7 @@ function takeFeed(events) {
       var k = e.id + fkey(f);
       now[k] = 1;
       if (mine && (mine === f.token || mine === 'pass' + f.pass)) { (all[e.id] = all[e.id] || {})[fkey(f)] = 1; return; }
-      if (knownF && !knownF[k] && knownF['e' + e.id] && e.can) soft = true;
+      if (knownF && !knownF[k] && knownF['e' + e.id] && e.can && !(active === 'vol' && vstate && f.name === vstate.name)) soft = true; // לא מצלצל על דיווח של עצמו
     });
   });
   Object.keys(all).forEach(function (id) { if (!ids[id]) delete all[id]; });
@@ -1907,6 +2018,8 @@ function takeFeed(events) {
   if (born.length && active === 'adm') {
     news = born.map(function (e) { return { ev: e.id, what: 'n', head: 'אירוע חדש', text: e.title + ', ' + e.address }; }).concat(news).slice(0, 4);
     if (ringKind()) { play(ringKind()); try { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch (e) {} }
+  } else if (soft && active === 'vol') { // המפקד במסך המתנדב: הצלצול שבחר, והמספר באדום על "מסך מפקד"
+    if (cmdKind() && Date.now() - rangAt > 6000) { play(cmdKind()); try { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch (e) {} }
   } else if (soft && load('ring') !== 'off' && Date.now() - rangAt > 3000) play('soft');
 }
 function watch(s) { if (!still) takeFeed(s.events); drawNews(); }
@@ -1914,12 +2027,12 @@ function drawNews() {
   var box = document.getElementById('news'), adm = active === 'adm';
   if (unlocked && !load('heard')) save('heard', '1');
   // הדפדפן מפעיל צליל רק אחרי נגיעה במסך. כל נגיעה מספיקה, ולכן התזכורת מופיעה רק עד הפעם הראשונה במכשיר
-  var mute = !unlocked && !load('heard') && (adm ? ringKind() : active === 'vol');
+  var mute = !unlocked && !load('heard') && (active === 'vol' || ringKind());
   box.hidden = !active || !(news.length || mute);
-  var pop = active === 'vol' && news.length > 0;
+  var pop = (active === 'vol' || isX()) && news.length > 0;
   box.className = pop ? 'pop' : 'toast'; shade();
   box.innerHTML = news.map(function (t) { return (t.head ? '<h1>' + esc(t.head) + '</h1>' : '') + '<p>' + esc(t.text) + '</p>'; }).join('') +
-    (news.length ? '<div class="row">' + (adm ? '<button onclick="toDash()">' + 'לאירוע' + '</button>' : '') + '<button class="light" onclick="clearNews()">ראיתי</button></div>' : '') +
+    (news.length ? '<div class="row">' + (adm ? '<button onclick="toDash()">' + 'לאירוע' + '</button>' : isX() && extNext() ? '<button onclick="extOpen()">' + (extNext().up ? 'לעדכון' : extNext().board ? 'ללוח' : 'לאירוע') + '</button>' : '') + '<button class="light" onclick="clearNews()">ראיתי</button></div>' : '') +
     (mute ? '<button class="light">' + (adm ? 'לחיצה כאן מפעילה את הצלצול' : 'לחיצה כאן מפעילה צלצול לאירועים ולעדכונים') + '</button>' : '');
 }
 // "ראיתי" על הודעה או על עדכון הוא גם אישור קריאה
@@ -1933,7 +2046,7 @@ function ackNews(a, n) {
   }
   google.script.run.withSuccessHandler(function () {}).withFailureHandler(function () { if (n < 3) setTimeout(function () { ackNews(a, n + 1); }, 1500 * (n + 1)); }).markSeen(load('vol'), a.ev, a.kind, [a.i]);
 }
-function clearNews() { if (active === 'vol') news.forEach(function (x) { if (x.ack) ackNews(x.ack, 0); }); news = []; stopRing(); drawNews(); }
+function clearNews() { if (active === 'vol') news.forEach(function (x) { if (x.ack) ackNews(x.ack, 0); }); var x = isX() && news.length; if (x) news.forEach(function (t) { if (t.up && (seenX()[t.ev] || 0) >= t.up - 1) sawX(t.ev, t.up); }); news = []; stopRing(); drawNews(); if (x && !busy) extRender(shownOf[active]); }
 function toDash() {
   var x = news[0] || {}, to = x.ev;
   clearNews(); view = 'manage';
@@ -2076,11 +2189,12 @@ function archEvent(e) {
   var back = backBar('closeOne()', 'חזרה');
   if (!e.people) return back + '<div class="card"><p>טוען...</p></div>';
   function line(name, v) { return v ? '<p>' + name + ': <b>' + esc(v) + '</b></p>' : ''; }
+  var list = e.people.filter(function (p) { return status(p)[1] !== 'נדחה'; }); // מי שנדחה לא נחשב באירוע
   var h = back + '<div class="card"><h1>' + esc(e.title) + (who(e) ? ', ' + esc(who(e)) : '') + '</h1><p>מרחב ' + esc(e.region) + (e.station ? ', תחנת ' + esc(e.station) : '') + ', ' + esc(e.address) + '</p>' +
-    line('נפתח', e.opened) + line('נסגר', e.closed) + line('סוג ההקפצה', e.kind) + line('מפקד האירוע', e.commander) + line('ראש צוות', e.leaders) + line('דרושים', e.need) + line('הערות', e.notes) + '</div>' +
+    line('נפתח', e.opened) + line('שעת סיום', e.ended || e.closed) + line('סוג ההקפצה', e.kind) + line('מפקד האירוע', e.commander) + line('ראש צוות', e.leaders) + line('דרושים', e.need) + line('הערות', e.notes) + '</div>' +
     '<div class="card"><p class="status">דו״ח סיום</p><textarea id="rpt_' + esc(e.id) + '" rows="12" aria-label="דו״ח סיום">' + esc(e.text) + '</textarea>' +
     '<a class="btn green" href="https://wa.me/" onclick="waReport(this,\'' + esc(e.id) + '\')">שליחה בוואטסאפ</a></div>' +
-    '<div class="card"><p class="status">מתנדבים שדיווחו: ' + e.people.length + '</p>' + e.people.map(function (p) {
+    '<div class="card"><p class="status">מתנדבים שדיווחו: ' + list.length + '</p>' + list.map(function (p) {
       var x = status(p), t = [['זמין', p.availability === 'זמין' && p.reported], ['יצא', p.departed], ['הגיע', p.arrived], ['סיים', p.finished]].filter(function (y) { return y[1]; }).map(function (y) { return y[0] + ' ' + hour(y[1]); }).join(' · ');
       return '<div class="person"><b>' + esc(p.name) + '</b> · תעודה ' + esc(p.pass) + ' <span class="pill p-' + x[0] + '">' + x[1] + '</span>' + (t ? '<div class="muted">' + t + '</div>' : '') + (p.approver ? '<div class="muted">החלטה: ' + esc(p.approver) + '</div>' : '') +
         (p.personal ? '<details><summary>דו״ח אישי, לחץ לקריאה</summary><div class="text">' + esc(p.personal) + '</div></details>' : '') + '</div>';
@@ -2097,7 +2211,7 @@ function archEvent(e) {
 }
 
 function admRender(s) {
-  shownOf.adm = s;
+  shownOf.adm = s; if (s.loud !== undefined && load('loud') !== String(s.loud)) save('loud', String(s.loud));
   if (s !== state) { state = s; watch(s); }
   if (s.mission || ev === 'new') cache[s.mission ? s.mission.id : 'new'] = s;
   if (s.mission) ev = s.mission.id; else if (ev !== 'new' && ev.indexOf('closed:') !== 0) ev = '';
@@ -2172,7 +2286,8 @@ function admRender(s) {
   // לחיצה על התראה מובילה לאירוע ולמסך הנכונים: מתנדב לפרטי האירוע, מפקד לדשבורד
   function goTo(id, role, part) {
     if (busy || queue.length) { setTimeout(function () { goTo(id, role, part); }, 300); return; }
-    if (load('mode') === 'ext' && load('ext')) { if (id) { volEv = id; delete warm.ext; } if (active === 'ext' && id) goExtEv(id); else if (active !== 'ext') goExt(); window.scrollTo(0, 0); return; } // גורם חוץ: ישר לאירוע
+    if (load('mode') === 'ext' && load('ext')) { if (id) { volEv = id; extTab = part === 'u' ? 'all' : 'mine'; } if (active === 'ext' && id) goExtEv(id); else if (active !== 'ext') goExt(); window.scrollTo(0, 0); return; } // גורם חוץ: ישר לאירוע
+    if (part === 'g') { if (load('adm')) { goTo(id, 'adm', 'u'); return; } if (active !== 'led') goLed(); if (id) { extTab = 'all'; volEv = id; xPoll(); } window.scrollTo(0, 0); return; } // עדכון לראש צוות תחנה
     if (part === 'b') { boardFrom(load('mode') === 'adm' ? 'adm' : role); return; } // הודעה בלוח המודעות
     if (part === 'e' && load('mode') === 'adm') role = 'adm'; // אירוע חדש: נשארים במסך שבו המשתמש עובד
     if (part === 'k' && load('adm')) { goAdm(); if (state) openPart('dev'); return; } // בקשה לשחרור מכשיר
@@ -2309,7 +2424,7 @@ function admRender(s) {
 })();
 ['vol', 'adm', 'ext'].forEach(revive);
 if (Q.get('r') && LINK_EV) openFrom(LINK_EV, Q.get('r'), Q.get('p'));
-if (active) {} else if (LINK_EV === 'cmd') goAdm(); else if (load('mode') === 'ext' && load('ext')) extStart(); else if (load('adm') && (load('mode') !== 'vol' || !load('vol'))) admStart(); else if (load('vol')) volStart(); else loginScreen();
+if (active) {} else if (LINK_EV === 'cmd') goAdm(); else if (load('mode') === 'ext' && load('ext')) extStart(); else if (load('mode') === 'led' && load('vol') && !load('adm')) ledStart(); else if (load('adm') && (load('mode') !== 'vol' || !load('vol'))) admStart(); else if (load('vol')) volStart(); else loginScreen();
 </script>
 </body>
 </html>
